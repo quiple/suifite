@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suifite · 한글 비교표</title>
+<style>
+@font-face{font-family:Release;src:url("suifite/upstream/SUITE-2.040.ttf") format("truetype");font-weight:300 900}
+@font-face{font-family:Revision;src:url("../fonts/variable/ttf/Suifite-Variable.ttf") format("truetype");font-weight:100 900}
+:root{--ink:#1b2422;--green:#00685c;--gray:#586562;--paper:#fbfbf8;--line:#d3dbd5;--label:94px;--size:52px;--weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.5 Revision,system-ui,sans-serif}
+main{max-width:1720px;margin:auto;padding:0 clamp(20px,4.8vw,84px) 56px}
+h1,h2,p{margin:0}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+button,textarea,select,input{font:inherit;color:inherit}
+button,select,a{touch-action:manipulation}
+button,select{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:7px;padding:0 15px;height:42px;font-weight:650}
+button:hover,select:hover{border-color:var(--green);color:var(--green)}
+:focus-visible{outline:3px solid #38ab95;outline-offset:3px}
+button[hidden],[hidden]{display:none}
+svg{height:1.15em;width:1.15em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.flex,button,a{display:flex;align-items:center;gap:8px}
+.spread{justify-content:space-between}
+header{padding:34px 0 24px;border-bottom:2px solid var(--ink)}
+h1{font-size:23px;font-weight:740;letter-spacing:-.045em}
+.wordmark{font-size:36px;font-weight:900;letter-spacing:.055em;line-height:1;border-right:1px solid #b1bdb7;margin-right:12px;padding-right:20px}
+header a,footer a{font-weight:700}
+.tools{background:var(--paper);position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:clamp(20px,3.4vw,60px);padding:18px 0;border-bottom:1px solid var(--line)}
+.scope{position:relative;justify-self:start}
+.scope svg{position:absolute;right:13px;pointer-events:none}
+select{appearance:none;padding-right:38px;min-width:180px}
+.slider{flex:1;max-width:300px;display:grid;align-items:center;gap:14px;grid-template-columns:auto 1fr 47px;white-space:nowrap;font-weight:650}
+input[type=range]{padding:0;margin:0;width:100%;min-width:0;cursor:pointer;accent-color:var(--green);height:24px}
+output{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.primary{margin-left:auto;background:var(--green);color:white;border-color:var(--green);padding:0 19px}
+.primary:hover{background:#004e44;color:white}
+#notice,#light{padding:12px 0;color:var(--gray);font-size:14px}
+#wall{min-height:100px}
+.pair{padding:calc(.2 * var(--size) + 8px) 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center}
+.row+.row{margin-top:.08em;color:var(--green)}
+.tag{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:720;line-height:1.3}
+.tag:before{content:"";width:15px;height:3px;background:currentColor}
+.specimen{font-family:Release,system-ui,sans-serif;font-size:var(--size);font-weight:var(--weight);font-variation-settings:"wght" var(--weight);font-synthesis:none;line-height:1.25;letter-spacing:0}
+.row:first-child .specimen{font-weight:max(300,var(--weight));font-variation-settings:"wght" max(300,var(--weight))}
+.row+.row .specimen{font-family:Revision,system-ui,sans-serif}
+.glyphs{display:grid;grid-template-columns:repeat(var(--cols),1fr);text-align:center}
+.glyphs span{display:block;min-width:0;border-radius:4px}
+.active{background:#e5efe8}
+/* Each pair uses the same grid even when advances differ. */
+.missing{color:transparent;background-image:linear-gradient(#abb7b1,#abb7b1);background-size:.29em max(1px,.045em);background-repeat:no-repeat;background-position:center}
+.pages{padding:20px 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px}
+#count{color:var(--gray);font-size:14px;font-variant-numeric:tabular-nums}
+#more{padding:0 30px}
+#rest{justify-self:end;padding:0}
+.plain{border:0;background:none;height:auto;padding:5px;font-size:14px;color:var(--gray)}
+#typing{margin-top:38px;scroll-margin-top:var(--toolbar,90px)}
+h2{font-size:23px;font-weight:750;letter-spacing:-.035em}
+textarea{display:block;width:100%;margin:15px 0 0;background:#fff;border:1px solid #b9c8be;padding:15px 18px;border-radius:8px;resize:vertical;font-size:18px;line-height:1.6;min-height:88px}
+textarea:focus{border-color:var(--green)}
+#custom{border-bottom:0;padding-top:24px}
+#custom .row{align-items:baseline}
+#custom .row+.row{margin-top:14px}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42;min-height:1.42em}
+#note{color:var(--gray);font-size:14px;min-height:1.5em;margin-top:8px}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:20px;color:var(--gray);font-size:14px}
+@media(max-width:900px){
+  :root{--label:70px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;padding:12px 0}
+  .primary{grid-row:1;grid-column:2}
+  .slider{max-width:none;gap:8px}
+  header{padding:22px 0 18px}
+  .tag{gap:6px}
+  .tag:before{width:10px}
+}
+@media(max-width:570px){
+  :root{--label:40px}
+  .wordmark{font-size:24px;margin-right:2px;padding-right:10px}
+  h1,h2{font-size:18px}
+  body,button,select{font-size:14px}
+  .tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px}
+  select{min-width:0;padding-left:10px;padding-right:29px}
+  .primary{padding:0 12px}
+  .slider{font-size:13px;grid-template-columns:auto 1fr auto;gap:6px}
+  .tag{font-size:12px}
+  .tag:before{display:none}
+  #count,.plain,footer{font-size:12px}
+  .pages{gap:8px}
+  #more{padding:0 11px}
+  #typing{margin-top:22px}
+  footer{align-items:flex-start;flex-wrap:wrap}
+}
+</style>
+<main id="top">
+  <header class="flex spread">
+    <h1 class="flex"><span class="wordmark">Suifite</span> 한글 비교표</h1>
+    <a href="#typing" id="jump">직접 입력 <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></a>
+  </header>
+  <div class="tools">
+    <div class="scope flex">
+      <select id="scope" aria-label="무작위 글자 범위">
+        <option value="shared">공통 2,668자</option>
+        <option value="all">전체 11,172자</option>
+        <option value="added">신규 8,504자</option>
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg>
+    </div>
+    <label class="slider">굵기 <input id="weight" type="range" min="100" max="900" value="700"><output for="weight">700</output></label>
+    <label class="slider">크기 <input id="size" type="range" min="24" max="120" value="52"><output for="size">52px</output></label>
+    <button id="shuffle" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22"><path d="M2 5h2c5 0 7 12 12 12h4m-3-3 3 3-3 3M2 17h2q2 0 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3"/></svg>다시 섞기</button>
+  </div>
+  <p id="notice" role="status">두 글꼴을 불러오는 중입니다.</p>
+  <p id="light" hidden>SUITE는 300부터 지원하므로 100–299 구간에서는 원본을 300으로 표시합니다.</p>
+  <section id="wall" aria-label="무작위 한글 완성자"></section>
+  <div class="pages">
+    <span id="count" role="status"></span>
+    <button id="more">더 보기 <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 10h14M10 3v14"/></svg></button>
+    <button id="rest" class="plain">모두 펼치기</button>
+  </div>
+  <section id="typing">
+    <div class="flex spread"><h2><label for="input">직접 입력</label></h2><button class="plain" id="clear">입력 지우기</button></div>
+    <textarea id="input" rows="2" spellcheck="false" placeholder="비교할 글자나 문장을 입력하세요." aria-describedby="note">오늘은 맑은 하늘 아래 꽃이 피었습니다.</textarea>
+    <p id="note"></p>
+    <div class="pair" id="custom">
+      <div class="row"><span class="tag">원본</span><div class="specimen text" id="original"></div></div>
+      <div class="row"><span class="tag">스위핏</span><div class="specimen text" id="edited"></div></div>
+    </div>
+  </section>
+  <footer class="flex spread"><span>SUITE 2.040 · Suifite 1.000</span><a href="#top">맨 위로 ↑</a></footer>
+</main>
+<script>
+"use strict";
+const by = id => document.getElementById(id);
+const root = document.documentElement, wall = by("wall"), input = by("input");
+const weight = by("weight"), size = by("size"), scope = by("scope");
+const all = Array.from({length:11172}, (_,i) => String.fromCharCode(0xac00+i));
+const shared = new Set();
+const isMissing = ch => ch >= "가" && ch <= "힣" && !shared.has(ch);
+const fmt = n => n.toLocaleString("ko-KR");
+let deck = [], visible = 0, columns = 0;
+
+function specimen(ch, original) {
+  const cell = document.createElement("span");
+  cell.textContent = ch;
+  if (original && isMissing(ch)) {
+    cell.className = "missing";
+    cell.title = ch + " · 원본에 없음";
+    cell.setAttribute("aria-label", cell.title);
+  } else {
+    cell.title = ch + " · U+" + ch.codePointAt(0).toString(16).toUpperCase();
+  }
+  return cell;
+}
+
+function draw() {
+  const page = document.createDocumentFragment();
+  for (let i = 0; i < visible; i += columns) {
+    const group = document.createElement("div");
+    group.className = "pair";
+    const line = deck.slice(i, Math.min(i + columns, visible));
+    for (const label of ["원본", "스위핏"]) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="tag"></span><div class="specimen glyphs"></div>';
+      row.firstChild.textContent = label;
+      row.lastChild.append(...line.map(ch => specimen(ch, label === "원본")));
+      group.append(row);
+    }
+    page.append(group);
+  }
+  wall.replaceChildren(page);
+  by("count").textContent = fmt(visible) + " / " + fmt(deck.length) + "자";
+  by("more").hidden = by("rest").hidden = visible === deck.length;
+}
+
+function layout() {
+  const label = parseFloat(getComputedStyle(root).getPropertyValue("--label"));
+  const next = Math.max(1, Math.floor((wall.clientWidth-label) / (size.valueAsNumber * .98)));
+  root.style.setProperty("--toolbar", document.querySelector(".tools").offsetHeight+12+"px");
+  if (next === columns) return;
+  columns = next;
+  wall.style.setProperty("--cols", columns);
+  if (deck.length) draw();
+}
+
+function shuffle() {
+  deck = all.filter(ch => scope.value === "all" || shared.has(ch) === (scope.value === "shared"));
+  // Each syllable appears once, even when more rows are requested.
+  for (let i = deck.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]] = [deck[j],deck[i]];
+  }
+  visible = Math.min(deck.length, columns*6);
+  by("notice").hidden = scope.value === "shared";
+  by("notice").textContent = "원본에 없는 글자는 같은 자리에 짧은 선으로 표시합니다.";
+  draw();
+  window.scrollTo(0,0);
+}
+
+function preview() {
+  const text = input.value.normalize("NFC");
+  const before = document.createDocumentFragment();
+  let absent = 0, run = "";
+  for (const ch of text) {
+    if (!isMissing(ch)) { run += ch; continue; }
+    before.append(run, specimen(ch,true));
+    run = "";
+    absent++;
+  }
+  before.append(run);
+  by("original").replaceChildren(before);
+  by("edited").textContent = text;
+  by("custom").hidden = !text;
+  by("note").textContent = absent
+    ? "원본에 없는 " + fmt(absent) + "자는 짧은 선으로 표시했습니다."
+    : "첫 줄은 SUITE 원본이고 둘째 줄은 스위핏입니다.";
+}
+
+function settings(event) {
+  // Resizing the grid above the editor can add hundreds of rows.
+  const typing = by("typing");
+  const inEditor = event?.target === size && window.scrollY > 0 &&
+    typing.getBoundingClientRect().top < window.innerHeight && input.getBoundingClientRect().bottom > 0;
+  for (const el of [weight,size]) {
+    el.nextElementSibling.value = el.value + (el === size ? "px" : "");
+    root.style.setProperty("--"+el.id, el.value + (el === size ? "px" : ""));
+  }
+  by("light").hidden = weight.valueAsNumber >= 300;
+  layout();
+  if (inEditor) typing.scrollIntoView();
+}
+
+async function start() {
+  await Promise.all(["Release","Revision"].map(async family => {
+    const fonts = await document.fonts.load("400 64px "+family, "가");
+    if (!fonts.length) throw Error(family);
+  }));
+  // The release maps all syllables, including 8,504 blank glyphs.
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = "400 64px Release";
+  for (const ch of all) {
+    const box = ctx.measureText(ch);
+    if (box.actualBoundingBoxAscent + box.actualBoundingBoxDescent > 0) shared.add(ch);
+  }
+  if (shared.size !== 2668) throw Error("원본의 한글 수를 확인하세요.");
+  if (matchMedia("(max-width: 570px)").matches) size.value = 38;
+  settings();
+  shuffle();
+  preview();
+  scope.onchange = by("shuffle").onclick = shuffle;
+  weight.oninput = size.oninput = settings;
+  new ResizeObserver(layout).observe(wall);
+  input.oninput = preview;
+  by("clear").onclick = () => {input.value=""; preview(); input.focus();};
+  by("more").onclick = () => {visible = Math.min(deck.length, visible+columns*6); draw();};
+  by("rest").onclick = () => {visible = deck.length; draw();};
+  by("jump").onclick = e => {
+    e.preventDefault();
+    by("typing").scrollIntoView();
+    input.focus({preventScroll:true});
+  };
+  wall.onpointerover = e => {
+    const cell = e.target.closest(".glyphs span");
+    if (!cell) return;
+    const index = Array.prototype.indexOf.call(cell.parentNode.children,cell);
+    const cells = cell.closest(".pair").querySelectorAll(".glyphs");
+    for (const row of cells) row.children[index].classList.add("active");
+    cell.onpointerleave = () => {for (const row of cells) row.children[index].classList.remove("active");};
+  };
+}
+start().catch(e => {
+  console.error(e);
+  by("notice").hidden = false;
+  by("notice").textContent = "글꼴을 읽지 못했습니다. 빌드 후 sources/build/Suifite-Compare.html을 열어 주세요.";
+});
+</script>
+</html>

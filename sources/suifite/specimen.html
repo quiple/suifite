@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스위핏 · Suifite 1.000</title>
+<link rel="stylesheet" href="../../fonts/variable/woff2/Suifite-Variable.css">
+<style>
+:root{--ink:#132d32;--green:#006f62;--paper:#faf9f4;--line:#bfd0c8;--size:60px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:460 16px/1.5 Suifite,sans-serif;font-synthesis:none}
+main{width:min(1300px,92%);margin:0 auto 50px}
+header,footer,.controls,.options,label,.item{display:flex;align-items:center;gap:16px}
+header,footer{justify-content:space-between;border-bottom:1px solid var(--line);padding:22px 0}
+header{color:var(--green);font-size:15px;font-weight:560;letter-spacing:.12em}
+a{color:var(--green);text-underline-offset:4px}
+nav{display:flex;gap:22px}
+h1,h2,p{margin:0}
+h1{font-weight:655;letter-spacing:-.025em;font-size:clamp(44px,10vw,134px);line-height:1.24;margin:14px 0 28px}
+h1 span,output,.item b{color:var(--green)}
+h2{font-size:22px;font-weight:620}
+.controls,.options{flex-wrap:wrap;gap:22px;padding:15px 0}
+.controls{border-top:1px solid var(--line)}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--green)}
+.controls label{flex:1 0 230px;gap:12px}
+input[type=range]{flex:1;min-width:85px}
+output,.item b{font-weight:560;font-size:15px;font-variant-numeric:tabular-nums}
+output{width:46px;white-space:nowrap}
+label,button,input,select{cursor:pointer}
+button,select{padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:none}
+button:hover{border-color:var(--green);color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.options label{gap:5px}
+input[type=checkbox]{width:16px;height:16px}
+textarea{background:#f0f1e9;display:block;width:100%;height:3.85em;padding:.28em .38em;resize:vertical;font-weight:400;font-size:var(--size);line-height:1.44;border:none;border-radius:6px}
+section{border-top:1px solid var(--line);margin:18px 0 30px;padding-top:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:10px 0}
+.item b{width:48px;flex:none}
+.item span{font-size:clamp(28px,5.5vw,82px);line-height:1.3}
+.figures .item span{font-size:min(5vw,76px);white-space:nowrap}
+.adjustable,textarea,#weights{font-variant-emoji:text}
+.adjustable .heading{margin-bottom:12px}
+.adjustable .item b{width:48px;white-space:nowrap}
+.adjustable .item span{font-size:min(calc((92vw - 66px)/var(--columns,13)),82px);font-weight:var(--wght,400)}
+#korean{--columns:14}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#weights{margin-top:14px}
+#formatStatus{color:var(--green);margin-top:6px;font-size:14px}
+#weights span{font-size:var(--size);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#weights .item{border-bottom:1px solid #dfe5dd;padding:8px 0}
+footer{flex-wrap:wrap;border:0;font-size:14px}
+#notice{color:#97341a}
+@media(max-width:660px){header{font-size:12px}nav{gap:9px}.grid{grid-template-columns:1fr;gap:8px}.item b{width:31px}.options{gap:10px}.item{gap:10px}textarea{height:5.2em}.item span{font-size:42px}}
+</style>
+<main>
+  <header><span>SUIFITE &nbsp;/&nbsp; 1.000</span><nav>
+    <a download href="../../fonts/variable/ttf/Suifite-Variable.ttf">TTF</a>
+    <a download href="../../fonts/variable/woff2/Suifite-Variable.woff2">WOFF2</a>
+  </nav></header>
+  <h1>Suifite <span>스위핏</span></h1>
+  <p id="notice" role="status"></p>
+  <div class="controls">
+    <label>굵기 <input id="weight" type="range" min="100" max="900" value="400"><output for="weight" id="wv"></output></label>
+    <label>크기 <input id="size" type="range" min="14" max="128" value="60"><output for="size" id="sv"></output></label>
+    <button id="reset">처음으로</button>
+  </div>
+  <textarea aria-label="한글과 로마자 직접 입력" id="sample" spellcheck="false">서울에서 만나요 Meet in Seoul 2026</textarea>
+  <div class="options">
+    <label><input type="checkbox" value="ss01">Outfit 대체자 ss01</label>
+    <label><input type="checkbox" value="ss17">숫자 01</label>
+    <label><input type="checkbox" value="ss18">화살표 →</label>
+    <label><input type="checkbox" value="tnum">고정폭 숫자</label>
+    <label><input type="checkbox" value="fwid">전각 ₩</label>
+    <button id="example">기호 예문</button>
+    <button id="hangulSigns">한글 원문자와 음표</button>
+    <button id="letters">알파벳 원문자</button>
+  </div>
+  <section>
+    <h2>600부터 달라지는 원·달러·센트</h2>
+    <div class="grid">
+      <div class="item"><b>599</b><span style="font-weight:599">₩ ￦ $ ¢</span></div>
+      <div class="item"><b>600</b><span style="font-weight:600">₩ ￦ $ ¢</span></div>
+    </div>
+  </section>
+  <section class="figures">
+    <h2>원문자와 경고 기호</h2>
+    <div class="item"><b>100</b><span style="font-weight:100">①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮</span></div>
+    <div class="item"><b>300</b><span style="font-weight:300">①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮</span></div>
+    <div class="item"><b>400</b><span style="font-weight:400">①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮</span></div>
+    <div class="item"><b>900</b><span style="font-weight:900">①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮</span></div>
+    <div class="item"><b>100</b><span style="font-weight:100">⑩⑪⑫⑬⑭⑮Ⓝ©ⓘ㉼⊕⊖⊗⚠︎®</span></div>
+    <div class="item"><b>400</b><span style="font-weight:400">⑩⑪⑫⑬⑭⑮Ⓝ©ⓘ㉼⊕⊖⊗⚠︎®</span></div>
+    <div class="item"><b>900</b><span style="font-weight:900">⑩⑪⑫⑬⑭⑮Ⓝ©ⓘ㉼⊕⊖⊗⚠︎®</span></div>
+  </section>
+  <section class="figures adjustable" id="korean">
+    <div class="heading">
+      <h2>한글 원문자와 음표</h2>
+      <label>굵기 <input id="koWeight" type="range" min="100" max="900" value="400"><output for="koWeight">400</output></label>
+    </div>
+    <div class="item"><b>자음</b><span>㉠㉡㉢㉣㉤㉥㉦㉧㉨㉩㉪㉫㉬㉭</span></div>
+    <div class="item"><b>음절</b><span>㉮㉯㉰㉱㉲㉳㉴㉵㉶㉷㉸㉹㉺㉻</span></div>
+    <div class="item"><b>기호</b><span>㉼㉽㉾ ①⑩Ⓝⓘ</span></div>
+    <div class="item"><b>음표</b><span>♩♪♫♬ 한글 H0</span></div>
+  </section>
+  <section class="figures adjustable" id="alphabet">
+    <div class="heading">
+      <h2>알파벳 원문자</h2>
+      <label>굵기 <input id="alphaWeight" type="range" min="100" max="900" value="400"><output for="alphaWeight" id="av">400</output></label>
+    </div>
+    <div class="item"><b>기호</b><span>℗Ⓟ ©Ⓒ ®Ⓡ 🄫🄬</span></div>
+    <div class="item"><b>대문자</b><span>ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂ</span></div>
+    <div class="item"><b></b><span>ⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ</span></div>
+    <div class="item"><b>소문자</b><span>ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜ</span></div>
+    <div class="item"><b></b><span>ⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ</span></div>
+    <div class="item"><b>반전형</b><span>🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜</span></div>
+    <div class="item"><b></b><span>🅝🅞🅟🅠🅡🅢🅣🅤🅥🅦🅧🅨🅩</span></div>
+  </section>
+  <section>
+    <div class="heading">
+      <h2>입력한 문장을 아홉 굵기로 보기</h2>
+      <label>견본 형식 <select id="format">
+        <option value="variable">가변 WOFF2</option>
+        <option value="woff2">정적 WOFF2</option>
+        <option value="ttf">정적 TTF</option>
+        <option value="otf">정적 OTF</option>
+      </select></label>
+    </div>
+    <p id="formatStatus" role="status"></p>
+    <div id="weights"></div>
+  </section>
+  <footer><a href="https://quiple.dev">이민서 · Lee Minseo</a><a href="../../fonts/Suifite-OFL.txt">SIL Open Font License 1.1</a></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const sample = byId('sample'), size = byId('size'), weight = byId('weight');
+const toggles = Array.from(document.querySelectorAll('input[type=checkbox]'));
+const rows = Array.from({length:9}, (_,i)=>{
+  const row = document.createElement('div'), label = document.createElement('b'), text = document.createElement('span');
+  row.className = 'item';
+  label.textContent = text.style.fontWeight = String(100+i*100);
+  row.append(label,text);
+  byId('weights').append(row);
+  return text;
+});
+const groups = document.querySelectorAll('.adjustable');
+function update(){
+  for(const section of groups){
+    const value = section.querySelector('input').value;
+    section.querySelector('output').value = value;
+    section.style.setProperty('--wght',value);
+  }
+  byId('wv').value = sample.style.fontWeight = weight.value;
+  byId('sv').value = size.value+'px';
+  document.documentElement.style.setProperty('--size',size.value+'px');
+  const settings = toggles.filter(t=>t.checked).map(t=>'"'+t.value+'" 1').join(', ') || 'normal';
+  sample.style.fontFeatureSettings = byId('weights').style.fontFeatureSettings = settings;
+  for(const row of rows) row.textContent = sample.value;
+}
+const styles = ['Thin','ExtraLight','Light','Regular','Medium','SemiBold','Bold','ExtraBold','Black'];
+const loaded = new Map();
+async function selectFormat(){
+  const ext = byId('format').value, status = byId('formatStatus');
+  byId('weights').style.fontFamily = '';
+  status.textContent = '';
+  if(ext === 'variable') return;
+  const family = 'SuifiteStatic'+ext;
+  status.textContent = '정적 글꼴을 불러오는 중입니다.';
+  if(!loaded.has(ext)){
+    const fonts = styles.map((style,index)=>{
+      const url = '../../fonts/static/'+ext+'/Suifite-'+style+'.'+ext;
+      return new FontFace(family,'url("'+url+'")',{weight:String((index+1)*100)}).load();
+    });
+    loaded.set(ext,Promise.all(fonts).then(faces=>faces.forEach(face=>document.fonts.add(face))));
+  }
+  try{
+    await loaded.get(ext);
+    if(byId('format').value !== ext) return;
+    byId('weights').style.fontFamily = family;
+    status.textContent = '';
+  }catch{
+    loaded.delete(ext);
+    if(byId('format').value === ext) status.textContent = '정적 글꼴을 불러오지 못해 가변 글꼴로 표시합니다.';
+  }
+}
+byId('format').onchange = selectFormat;
+function reset(){
+  byId('format').value = 'variable';
+  selectFormat();
+  weight.value = 400;
+  for(const section of groups) section.querySelector('input').value = 400;
+  size.value = window.innerWidth<660 ? 32 : 60;
+  sample.value = sample.defaultValue;
+  for(const toggle of toggles) toggle.checked = false;
+  update();
+}
+document.addEventListener('input',update);
+byId('reset').onclick = reset;
+function showGroup(id){
+  sample.value = Array.from(byId(id).querySelectorAll('.item span'), el=>el.textContent).join('\n');
+  sample.scrollTop = 0;
+  update();
+}
+byId('letters').onclick = ()=>showGroup('alphabet');
+byId('hangulSigns').onclick = ()=>showGroup('korean');
+byId('example').onclick = ()=>{
+  sample.value = 'Suifite™ 서울℠ ® ¼½¾ 50%\n⑩⑪⑫⑬⑭⑮Ⓝ©ⓘ㉼⊕⊖⊗⚠︎®\n₩12,500 · ￦12,500 · $125 · 75¢\n24℃ · 77℉ · 84㎡ · 6㎥ · H₂O\n①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮\nSuifite 01 · 1234 ↑→↓←';
+  update();
+};
+reset();
+document.fonts.load('400 40px Suifite','가A').then(faces=>{
+  if(!faces.length) throw new Error();
+}).catch(()=>{byId('notice').textContent='글꼴을 불러오지 못했습니다. 저장소 루트에서 로컬 웹 서버로 이 페이지를 열어 주세요.';});
+</script>
+</html>
