@@ -39,6 +39,8 @@ At all six locations, the top bar of ㄹ begins at the left edge of the lower up
 
 The upstream Outfit file uses Thin (100) as its default. Once the two sources are combined, [rebase.py](rebase.py) makes Regular (400) the base for outlines, advances, kerning and mark positions. It also remaps the currency substitution so it still starts at 600. The six Hangul design locations stay fixed. Small rounding corrections preserve the nine static weights when the variable font is exported to integer coordinates.
 
+To keep the `gvar` table small, the builder shares a list of points across weights. For example, two opposite corners can describe how a rectangular stroke changes. The builder omits a point’s movement only when TrueType interpolation (IUP) reconstructs it exactly. It checks every variation, including the rounding corrections.
+
 ## Characters and OpenType features
 
 When both sources contain a character, Schiavi’s Outfit is the starting point. All Latin letters and their alternates come from Outfit. Symbols including ㎡, ㎥, ℃ and ℉ and the subscript digits use Outfit letters and superior figures.

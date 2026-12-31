@@ -7,6 +7,7 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.varLib.builder import buildVarRegion
 from fontTools.varLib.instancer import normalize
+from fontTools.varLib.iup import iup_delta, iup_delta_optimize
 from fontTools.varLib.merger import MutatorMerger
 from fontTools.varLib.models import supportScalar
 
@@ -60,6 +61,30 @@ def rebase_deltas(anchors, points):
             yield TupleVariation(grid[weight], list(points[weight] - predicted))
 
 
+def compact_deltas(base, ends, variations, peak_count):
+    """Share one point list across peaks, with exact TrueType IUP recovery."""
+    keep = set()
+    for var in variations[:peak_count]:
+        sparse = iup_delta_optimize(var.coordinates, base, ends, tolerance=0)
+        keep.update(i for i, delta in enumerate(sparse) if delta is not None)
+
+    # Opposite corners of a rectangular stroke suffice. Picking the same
+    # diagonal avoids storing all four when different peaks chose differently.
+    start = 0
+    for end in ends:
+        if end == start + 3:
+            keep.difference_update((start + 1, start + 3))
+            keep.update((start, start + 2))
+        start = end + 1
+
+    # Check every point, including advances and the small rounding corrections.
+    # Leave the whole tuple explicit if any omitted delta would change.
+    for var in variations:
+        sparse = [xy if i in keep else None for i, xy in enumerate(var.coordinates)]
+        if iup_delta(sparse, base, ends) == var.coordinates:
+            var.coordinates = sparse
+
+
 def outlines(font):
     glyphs, metrics = font["glyf"], font["hmtx"].metrics
     variations = font["gvar"].variations
@@ -94,6 +119,8 @@ def outlines(font):
             # Latin pairs whose advances combine with variable kerning.
             anchors = tuple(points)
         variations[name] = list(rebase_deltas(anchors, points))
+        if control.numberOfContours > 0:
+            compact_deltas(regular, control.endPts, variations[name], len(anchors) - 1)
 
 
 def positioning(font):
