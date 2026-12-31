@@ -1,112 +1,122 @@
-# Suifite · 스위핏
+# Suifite production guide
 
-[가변 TTF](../../fonts/variable/ttf/Suifite-Variable.ttf) · [가변 WOFF2](../../fonts/variable/woff2/Suifite-Variable.woff2) · [웹폰트 CSS](../../fonts/variable/woff2/Suifite-Variable.css) · [직접 입력 견본](specimen.html) · [라이선스](../../fonts/Suifite-OFL.txt)
+[Variable TTF](../../fonts/variable/Suifite[wght].ttf) · [Variable WOFF2](../../fonts/webfonts/Suifite-Variable.woff2) · [Web CSS](../../fonts/webfonts/Suifite-Variable.css) · [Type tester](../../documentation/specimen.html) · [License](../../OFL.txt)
 
-Suifite 1.000은 Fabrizio Schiavi가 수정한 Outfit 1.104에 [SUITE 기반 한글 편집본](../README.md)을 결합한 글꼴입니다. 가변 TTF·WOFF2와 정적 TTF·OTF·WOFF2를 제공합니다. 한글 완성자 11,172자와 호환 자모 51자를 포함해 유니코드 문자 11,785개, 글리프 11,848개를 담았습니다. [견본](specimen.html)을 브라우저에서 열면 한 문장을 100부터 900까지 아홉 굵기로 비교할 수 있습니다. 견본 형식에서 가변 WOFF2와 정적 세 형식을 선택할 수 있습니다.
+Suifite 1.000 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
 
-![한글과 Outfit의 혼합 조판 및 599와 600의 달러와 센트](Suifite.png)
+Open the [type tester](../../documentation/specimen.html) from a local copy of the repository to compare the same text across nine weights from 100 to 900. Use the format selector to switch between the variable WOFF2 and the three static formats.
 
-## 한글을 맞춘 기준
+![Mixed Hangul and Latin text, with dollar and cent forms at 599 and 600](../../documentation/images/Mixed-Type.png)
 
-기준축은 Outfit의 `wght` 100–900입니다. 기본 마스터는 Thin 100이고 Regular는 400입니다. 한영 조판의 기준은 원본 SUITE 2.040의 한글 2,668자와 로마자·숫자의 관계입니다. 같은 굵기에서 두 글꼴의 `H`, `O`, `x`, 숫자 0–9의 윗선과 아랫선을 각각 측정했습니다. 원본 한글의 높이와 세로 중심을 이 네 가지 기준으로 Outfit에 옮기고, 네 결과의 중앙값에 맞춰 한글 배율과 위치를 정했습니다. 숫자는 한 그룹으로 계산했습니다. SUITE의 가장 가벼운 굵기가 300이므로 100–299에서도 300의 비례를 참고했습니다.
+## Fitting Hangul to Outfit
 
-아래 견본은 같은 글자 크기로 조판했습니다. 가는 안내선은 각 글꼴의 `H` 윗선과 아랫선입니다. 400에서 한글 중심은 두 글꼴 모두 `H` 중심보다 7.5유닛 높습니다.
+Suifite follows Outfit’s `wght` range of 100–900. The design reference for mixed text is the relationship between the original 2,668 Hangul syllables and the Latin letters and figures in SUITE 2.040.
 
-![원본 SUITE와 스위핏에서 한글과 대소문자, 숫자의 크기와 세로 위치 비교](Alignment.png)
+At each weight, the build compares the upper and lower bounds of H, O, x and the digits 0–9 in the two fonts. The digits count as one group. Each of these four references gives an estimate of the Hangul height and vertical center in Outfit. The median of the estimates determines the scale and vertical shift. For weights below 300 the reference is SUITE 300, its lightest weight.
 
-한글 완성자 11,172자와 호환 자모, ㈜의 가로와 세로를 같은 비율로 조정합니다. 같은 굵기에서는 모든 한글 완성자의 글자폭이 같습니다. 표의 이동량은 1,000 UPM에서 배율을 적용한 뒤 기준선에 더하는 값입니다. 음수는 아래로 이동합니다.
+The proof below sets both fonts at the same size. The fine guides mark the top and bottom of H. At 400, the center of the Hangul sits 7.5 units above the center of H in both fonts.
 
-| Suifite | 한글 설계 | 배율 | 위쪽 이동량 | 좌우에 더한 여백 각각 |
+![Size and vertical position of Hangul, capitals, lowercase letters and figures in SUITE and Suifite](../../documentation/images/Alignment.png)
+
+The build scales the 11,172 syllables, the compatibility jamo and ㈜ uniformly in both directions. All syllables share one advance width at a given weight. The vertical shift and extra space on each side are in units per 1,000 em after scaling. A negative shift moves the outlines down.
+
+| Suifite weight | Hangul design | Scale | Vertical shift | Added space per side |
 | ---: | --- | ---: | ---: | ---: |
-| 100 | SUITE 300에서 획을 가늘게 조정 | 95.1% | −10 | 9 |
+| 100 | Lighter strokes based on SUITE 300 | 95.1% | −10 | 9 |
 | 210 | SUITE 300 | 94.9% | −1 | 10 |
 | 280 | SUITE 400 | 94.8% | +2 | 11 |
 | 450 | SUITE 700 | 94.9% | +7 | 12 |
 | 710 | SUITE 900 | 94.0% | +15 | 17 |
-| 900 | SUITE 900에서 획을 굵게 조정 | 93.3% | +20 | 26 |
+| 900 | Heavier strokes based on SUITE 900 | 93.3% | +20 | 26 |
 
-`astr`의 측정 방법을 참고해 **아·으·의·이**의 ㅇ과 **O·o·0**에서 좌우 획과 위아래 획을 따로 비교했습니다. 400에서 ㅇ은 평균 91.2·80.1유닛, Outfit은 94.9·88.5유닛입니다. 굵은 쪽에서는 한글 한 글자 안에 획이 더 많이 들어가는 점을 고려해 한글의 원형 획을 상대적으로 가볍게 잡았습니다.
+The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.2 and 80.1 units respectively. The corresponding Outfit measurements are 94.9 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
 
-[hangul.py](hangul.py)의 `FIT`에서 위 표를 조절할 수 있습니다. Thin은 획의 중심을 유지하면서 가늘게 만들고, 짧은 끝을 교차 획까지 이어 줍니다. Black은 직선·곡선·원형을 따로 보강합니다. 자모 내부와 완성자 전체에서 새로 닫히는 공간이 생기면 인접한 획의 증가량을 제한합니다.
+Edit `FIT` in [hangul.py](hangul.py) to change the six design locations. Thin preserves the center of each stroke and extends short ends into adjoining bars. Its straight stems use the 32-unit uprights of Outfit’s H and I as a reference. Black adds weight separately to straight strokes, arcs and rings. Where extra weight would close a gap within a jamo or across the syllable, the build limits the growth of the adjacent strokes.
 
-Suifite로 내보낼 때 여섯 마스터에서 ㄹ의 윗가로획 시작점을 아래쪽 세로획의 왼쪽 외곽선에 맞춥니다. ㅕ·ㅖ의 두 가로획은 양 끝의 가로 좌표를 각각 같게 하고, 초성에 닿을 때는 획 끝이 안쪽으로 뚫고 나오지 않도록 길이를 정합니다. Thin의 곧은 세로획은 Outfit의 H와 I에서 측정한 32유닛을 기준으로 조절합니다. Black에서는 쌍자음과 겹받침의 속공간에 따라 세로획을 보강하는 양을 제한합니다.
+At all six locations, the top bar of ㄹ begins at the left edge of the lower upright. The two arms of ㅕ and ㅖ share their start and end coordinates along the horizontal axis. They may meet the initial consonant, but their tips must stay clear of the white space on the other side of its stroke.
 
-## 문자와 OpenType 기능
+## Characters and OpenType features
 
-- 두 글꼴에 모두 있는 문자는 Schiavi 수정본을 기반으로 합니다. 로마자와 그 대체자는 모두 Outfit에서 왔습니다. ㎡·㎥·℃·℉와 아래 첨자는 Outfit의 문자와 위 첨자를 조합해 만들었습니다.
-- ℠·™는 Outfit 대문자의 획을 작은 크기에 맞춰 보강하고 두 글자 사이를 넓혔습니다. ®는 위 첨자 크기로 그렸습니다. ¼·½·¾·%는 굵은 쪽에서 사선과 나머지 요소 사이에 여백을 더했습니다.
-- 큰 원문자 105자는 Outfit의 ©에서 가져온 테두리를 공유합니다. 같은 굵기에서 바깥 원과 안쪽 원의 크기와 위치가 같고 글자폭은 1,000유닛입니다. 반전형 26자도 같은 바깥 원과 글자폭을 씁니다.
-- 원 안의 한 자리와 두 자리 숫자는 획 굵기를 따로 조정했습니다. ⑩–⑮의 두 숫자 사이는 굵기와 숫자 모양에 따라 46–54유닛을 띄우고, 세로획 두 개가 나란히 놓이는 ⑪은 64–68유닛을 띄웠습니다.
-- ⚠는 모서리를 살짝 둥글린 삼각형 안에 Outfit의 느낌표를 배치했습니다.
-- [기호 생성 코드](symbols.py)는 SUITE에서 가져온 괄호·화살표·도형 등의 900 윤곽을 별도로 만듭니다. 겹낫표의 흰 선처럼 좁은 공간에서는 획이 두꺼워지는 정도를 제한합니다.
-- Outfit의 `aalt`, `ccmp`, `dlig`, `frac`, `liga`, `ordn`, `pnum`, `salt`, `ss01`, `sups`, `tnum`, `kern`, `mark`, `mkmk`를 유지합니다. 같은 이름의 기능은 Outfit의 기존 매핑을 우선합니다.
-- SUITE에서 원화 전각형 `fwid`, 아래 첨자 `sinf`·`subs`, 숫자 0·1의 대체자 `ss17`, 화살표 대체자 `ss18`, 마침표와 쉼표의 비례폭·고정폭, 추가 기호의 커닝을 가져왔습니다. `ss17`의 I·l은 제외했습니다. 대체 숫자와 아래 첨자는 Outfit 숫자로 다시 그렸습니다.
-- 원화 기호는 Outfit의 W를 바탕으로 H의 가로획 위치와 달러의 세로획 굵기를 적용했습니다. ₩(U+20A9)은 비례폭이며 ￦(U+FFE6)은 모든 굵기에서 1,000유닛입니다. `fwid`를 켜면 ₩을 ￦으로 바꿉니다.
-- `rvrn`은 [Outfit 1.100](upstream/README.md)의 전환 조건과 달러·센트의 대체 윤곽 및 가변 데이터를 사용합니다. 600부터 달러·센트의 내부 세로획과 두 원화 기호의 내부 가로획이 사라집니다. Đ는 Schiavi 수정본의 형태를 따릅니다. 가변판은 OpenType 가변 대체를 지원하는 조판 엔진에서 전환합니다. 정적판은 해당 굵기의 자형을 기본 글리프로 사용합니다.
+When both sources contain a character, Schiavi’s Outfit is the starting point. All Latin letters and their alternates come from Outfit. Symbols including ㎡, ㎥, ℃ and ℉ and the subscript digits use Outfit letters and superior figures.
 
-![원문자, 원화·달러·센트, 단위 기호의 굵기별 조판](Symbols.png)
+- **Small marks.** The capitals in ℠ and ™ have extra weight and space between them at small sizes. ® keeps its superscript proportions. In ¼, ½, ¾ and %, the heavier weights leave more room beside the diagonal.
+- **Enclosures.** The 105 large circled characters share the ring from Outfit’s ©. At any given weight their outer and inner circles coincide. The 26 reversed letters share the same outer circle. All advance by 1,000 units.
+- **Circled numbers.** Single and double digits have separate weight adjustments. In ⑩–⑮, the two digits are 46–54 units apart depending on their shapes and weight. The parallel stems in ⑪ need 64–68 units.
+- **Other symbols.** The warning sign ⚠ places Outfit’s exclamation mark inside a triangle with rounded corners. The [symbol builder](symbols.py) generates Black outlines for brackets, arrows and geometric shapes from SUITE. It limits the weight gain where gaps are narrow, as in double corner brackets.
 
-![상표와 저작권 기호, 원문자, 분수와 백분율 기호](Marks.png)
+Suifite retains Outfit’s `aalt`, `ccmp`, `dlig`, `frac`, `liga`, `ordn`, `pnum`, `salt`, `ss01`, `sups`, `tnum`, `kern`, `mark` and `mkmk` features. Where the same feature exists in both sources, Outfit’s existing mappings take precedence.
 
-### 한글 원문자와 음표
+SUITE contributes fullwidth won substitution (`fwid`), inferior figures (`sinf` and `subs`), alternate 0 and 1 (`ss17`), alternate arrows (`ss18`), proportional and tabular periods and commas, and kerning for additional symbols. The alternate and inferior digits use Outfit’s figures. The `ss17` alternates for I and l are excluded.
 
-[한글 원문자 견본](specimen.html#korean)에서 ㉠–㉭, ㉮–㉻, ㉼(참고), ㉽(주의), ㉾(우)를 비교할 수 있습니다. [유니코드 U+3260–U+327E](https://www.unicode.org/charts/PDF/U3200.pdf)에 해당하는 31자입니다. 스위핏의 자음과 완성자를 바탕으로 원 안에서의 크기와 위치를 조절했습니다. 획이 많은 ㄹ·ㅌ과 두 음절이 들어가는 ㉼·㉽는 속공간을 확보하기 위해 굵기를 따로 맞췄습니다.
+### Currency
 
-[가–하와 참고·주의의 아홉 굵기](Circled-Hangul-Weights.png)를 한 장에 담았습니다. ㉮–㉻와 ㉽는 Light(300)에서 각 글자가 원 안에 놓인 위치를 기준으로 모든 굵기에서 가로 중심을 유지합니다. ㉼·㉽의 굵은 웨이트에서는 ㅁ과 ㅇ의 속공간을 남기기 위해 원 안의 획을 테두리보다 가늘게 그렸습니다.
+The won sign uses Outfit’s W, the crossbar position of H and the stem weight of the dollar sign. ₩ (U+20A9) is proportional. ￦ (U+FFE6) has an advance of 1,000 units at every weight. Enabling `fwid` substitutes the fullwidth form.
 
-♩·♪·♫·♬는 SUITE 특유의 기울어진 음표 머리와 안쪽의 빈 공간을 살렸습니다. 기둥의 굵기는 Outfit 대문자 H의 세로획을 기준으로 정했습니다. ♫는 한 줄, ♬는 두 줄로 연결됩니다.
+The `rvrn` feature restores the alternate dollar and cent outlines and the switching weight from [Outfit 1.100](upstream/README.md). At 600 and above, the interior vertical bars in the dollar and cent signs and the interior horizontal bars in both won signs disappear. Đ keeps Schiavi’s design. Variable fonts use OpenType feature variations for the switch. Each static font includes the appropriate form as its default glyph.
 
-![한글 원문자 31자와 음표 네 종류의 굵기별 조판](Circled-Hangul.png)
+![Enclosures, currency signs, units and superscripts by weight](../../documentation/images/Symbols.png)
 
-### 알파벳 원문자
+![Trademark and copyright signs, circled numbers, fractions and percentages](../../documentation/images/Marks.png)
 
-[알파벳 원문자 견본](specimen.html#alphabet)에서 대문자 Ⓐ–Ⓩ, 소문자 ⓐ–ⓩ, 반전형 🅐–🅩, 기울임꼴 🄫·🄬와 음반 저작권 기호 ℗의 굵기를 바꿔 볼 수 있습니다. 상단의 ‘알파벳 원문자’ 버튼을 누르면 입력란에 전체 목록이 들어갑니다.
+### Circled Hangul and music notes
 
-℗(U+2117)와 Ⓟ(U+24C5), ©(U+00A9)와 Ⓒ(U+24B8)는 각 쌍의 모양이 같아도 문자 코드를 구분합니다. ®는 위 첨자 크기이고 Ⓡ는 다른 대문자 원문자와 같은 크기입니다. [원문자 생성 코드](enclosed.py)에서 원 안의 글자마다 위치와 비례를 조절합니다. Ⓘ와 🅘에는 소문자 ⓛ과 구별되도록 가로획을 넣었습니다.
+The [Hangul specimen](../../documentation/specimen.html#korean) shows all 31 characters from ㉠ through ㉾ ([U+3260–U+327E](https://www.unicode.org/charts/PDF/U3200.pdf)). They include the consonants, syllables from 가 to 하, ㉼ (참고), ㉽ (주의) and ㉾ (우). Each uses Suifite’s own forms, resized and positioned inside the ring. The more crowded ㄹ, ㅌ and two-syllable signs have separate weight adjustments.
 
-![알파벳 원문자와 저작권 기호, 위 첨자 크기의 등록 상표 기호](Circled-Latin.png)
+The [nine-weight proof](../../documentation/images/Circled-Hangul-Weights.png) shows ㉮–㉻, ㉼ and ㉽. In ㉮–㉻ and ㉽, the horizontal centering at Light (300) serves as the reference for all weights. In heavy ㉼ and ㉽ the inner strokes stay lighter than the ring to keep the counters of ㅁ and ㅇ open.
 
-## 편집과 빌드
+The notes ♩, ♪, ♫ and ♬ retain SUITE’s angled noteheads and open counters. The stems follow the upright of Outfit’s H. One beam connects ♫ and two connect ♬.
 
-[한글 편집 파일](../Suifite-Hangul.glyphs)에서 컴포넌트를 수정합니다. 두 Outfit 파일과 원본 SUITE는 [upstream](upstream/README.md)에 고정했습니다. 아래 명령은 저장소 루트에서 Python 3.11 이상으로 실행합니다.
+![Circled Hangul and four music notes across the weight range](../../documentation/images/Circled-Hangul.png)
 
-```sh
-python3 -m venv sources/build/suifite-env
-source sources/build/suifite-env/bin/activate
-python -m pip install -r sources/suifite/requirements.txt
-```
+### Circled Latin letters
 
-### 전체 빌드
+The [alphabet specimen](../../documentation/specimen.html#alphabet) covers uppercase Ⓐ–Ⓩ, lowercase ⓐ–ⓩ, reversed 🅐–🅩, italic 🄫 and 🄬, and the sound recording copyright sign ℗. Use the alphabet button to load the entire set into the text field.
 
-macOS에서 Glyphs 4와 glyphs-cli, Glyphs용 Python과 fontTools가 필요합니다.
+℗ (U+2117) and Ⓟ (U+24C5) share a design, as do © (U+00A9) and Ⓒ (U+24B8). Each retains its own code point. ® is superscript-sized, while Ⓡ uses the full-size ring. The [enclosure builder](enclosed.py) adjusts the proportions and position of each letter individually. Ⓘ and 🅘 have horizontal bars to distinguish them from lowercase ⓛ.
+
+![Circled Latin letters, reversed letters, copyright and registered signs](../../documentation/images/Circled-Latin.png)
+
+## Building
+
+Edit the components in [Suifite-Hangul.glyphs](../Suifite-Hangul.glyphs). Both Outfit versions and the reference SUITE font are [pinned locally](upstream/README.md). Run these commands from the repository root with Python 3.11 or later.
 
 ```sh
-python sources/build.py --verify
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-1. [Glyphs 내보내기](../export_hangul.py)로 `sources/build/Suifite-Hangul.ttf`를 만듭니다. 이 중간 파일은 배포하지 않습니다.
-2. [결합 스크립트](build.py)는 한글 마스터를 재배치한 뒤 Outfit의 가변 축에 결합하고 `fonts/variable/`에 가변 TTF와 WOFF2를 씁니다.
-3. [정적 빌드](static.py)는 아홉 굵기의 좌표를 고정합니다. 각 TTF에서 WOFF2와 3차 베지어 곡선을 쓰는 CFF 방식의 OTF를 만들고 `fonts/static/`에 저장합니다.
-4. `--verify`를 지정하면 한글 편집본의 원본 대조와 간격 검사, [가변판 검사](check.py), [정적판 검사](check_static.py)를 단계별로 실행합니다. 가변판은 100부터 900까지 10 간격으로 81개 지점에서 원본과 공통인 한글의 높이와 중심, 글자폭을 검사합니다. 12개 굵기에서 완성자 전체를 조판하고 599와 600의 통화 기호 전환도 확인합니다. 정적판은 글리프·글자폭·이름·레이아웃과 각 굵기에서의 한글 11,172자를 확인합니다.
+### Full build
 
-### 정적 글꼴만 다시 만들기
-
-저장소에 포함된 Suifite 가변 TTF를 사용합니다. 이 경로는 Glyphs가 없는 환경에서도 실행할 수 있습니다.
+The full build requires macOS, Glyphs 4, glyphs-cli and a Glyphs Python environment with fontTools.
 
 ```sh
-python sources/build.py --from-variable --verify
+./sources/build.sh --verify
 ```
 
-### 배포 ZIP
+1. The [Glyphs exporter](../export_hangul.py) writes `sources/build/Suifite-Hangul.ttf`. This is an intermediate file.
+2. The [variable builder](build.py) maps the Hangul masters onto Outfit’s weight axis and combines the two sources. It writes the variable TTF to `fonts/variable/` and the WOFF2 and CSS to `fonts/webfonts/`.
+3. The [static builder](static.py) pins the nine named weights. Each TTF supplies the corresponding WOFF2 and a CFF OTF with cubic Bézier curves. The output directories are `fonts/ttf/`, `fonts/otf/` and `fonts/webfonts/`.
+4. The `--verify` option checks the Hangul source and spacing, then runs the [variable](check.py) and [static](check_static.py) tests. The variable checks compare height, vertical center and advance width at 81 locations in steps of 10. They shape all 11,172 syllables at 12 weights and check the currency switch between 599 and 600. The static checks cover glyphs, advances, naming, layout and the entire Hangul set at every named weight.
+
+### Static fonts only
+
+This command uses the variable TTF in the repository and works without Glyphs.
+
+```sh
+./sources/build.sh --from-variable --verify
+```
+
+### Release archive
 
 ```sh
 python sources/suifite/package.py
 ```
 
-`sources/build/Suifite-1.000.zip`에 배포 글꼴 29개와 CSS 두 개, 라이선스 및 직접 입력 견본이 들어갑니다. 압축을 풀고 `Suifite.html`을 열면 됩니다. [프로젝트 안내](../../README.md)에서 설치와 웹 사용 방법을 확인할 수 있습니다.
+The archive at `sources/build/Suifite-1.000.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
 
-## 제작과 배포
+## Credits and distribution
 
-Outfit은 Rodrigo Fuenzalida와 The Outfit Project Authors가 제작했고 Fabrizio Schiavi가 수정했습니다. SUITE는 Sun(SUNN)이 제작했습니다. 한글 확장, 조정 및 Suifite 결합은 [이민서(Lee Minseo)](https://quiple.dev)가 작업했습니다. 문의는 [quiple@quiple.dev](mailto:quiple@quiple.dev)로 보내 주세요.
+Rodrigo Fuenzalida and The Outfit Project Authors created Outfit. Fabrizio Schiavi revised it. Sun (SUNN) designed SUITE. [Lee Minseo](https://quiple.dev) expanded and adapted the Hangul and combined the two families. Contact [quiple@quiple.dev](mailto:quiple@quiple.dev).
 
-배포 시 [Suifite 저작권 고지와 SIL Open Font License 1.1](../../fonts/Suifite-OFL.txt)을 함께 제공합니다. 원본 SUITE에는 예약 글꼴 이름 SUITE가 지정돼 있습니다.
+Include the [copyright notices and SIL Open Font License 1.1](../../OFL.txt) when distributing Suifite. The original SUITE license reserves the name SUITE.

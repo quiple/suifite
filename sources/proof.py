@@ -139,10 +139,10 @@ jump(Math.floor((first.charCodeAt(0)-44032)/28),first)
 
 def release_page(after):
     """Bundle the same page and both variable fonts for use over file://."""
-    html = (HERE / "compare.html").read_text(encoding="utf-8")
+    html = (HERE.parent / "documentation/compare.html").read_text(encoding="utf-8")
     for url, path in [
-        ("suifite/upstream/SUITE-2.040.ttf", HERE / "suifite/upstream/SUITE-2.040.ttf"),
-        ("../fonts/variable/ttf/Suifite-Variable.ttf", after),
+        ("../sources/suifite/upstream/SUITE-2.040.ttf", HERE / "suifite/upstream/SUITE-2.040.ttf"),
+        ("../fonts/variable/Suifite[wght].ttf", after),
     ]:
         if html.count(f'url("{url}")') != 1:
             raise ValueError(f"Expected one font URL for {url}")
@@ -155,7 +155,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("before", nargs="?", type=Path,
                         help="compare two complete builds by initial and vowel instead")
-    parser.add_argument("--after", type=Path, default=HERE.parent / "fonts/variable/ttf/Suifite-Variable.ttf")
+    parser.add_argument("--after", type=Path, default=HERE.parent / "fonts/variable/Suifite[wght].ttf")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if not args.before:

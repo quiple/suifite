@@ -1,63 +1,63 @@
-# Suifite · 한글 편집 안내
+# Editing the Hangul in Suifite
 
-[Suifite-Hangul.glyphs](Suifite-Hangul.glyphs)는 [SUITE Variable 2.040](suifite/upstream/SUITE-2.040.ttf)의 윤곽선과 가변 데이터를 바탕으로 만든 편집용 프로젝트입니다. 원본에 있던 한글 **2,668자**의 자형을 다듬고, 윤곽선이 비어 있던 **8,504자**를 채워 한글 완성자 **11,172자**를 모두 지원합니다.
+[Suifite-Hangul.glyphs](Suifite-Hangul.glyphs) is the editable source for the Korean part of Suifite. It reconstructs the outlines and variation data of [SUITE Variable 2.040](suifite/upstream/SUITE-2.040.ttf) as components. The project refines the **2,668 syllables** that had outlines in SUITE and fills in the other **8,504** to cover all **11,172 modern Hangul syllables**.
 
-이 파일은 스위핏의 한글을 편집하는 단계에서 사용합니다. 아래 견본과 수치는 Outfit에 맞춰 크기와 굵기를 조정하기 전의 한글 마스터를 기준으로 합니다. [최종 배포본의 굵기와 크기](suifite/README.md)는 별도로 정의합니다. Glyphs에서 직접 내보낸 파일은 중간 결과이며, 최종 로마자는 결합할 때 Outfit에서 가져옵니다.
+The proofs and measurements below refer to the four Hangul masters before the build fits them to Outfit. The [production guide](suifite/README.md) explains how the final scale, weight and position are set. Glyphs exports an intermediate font. The final Latin glyphs come from Outfit.
 
-## 원본 SUITE와 달라진 점
+## Changes from SUITE
 
-### 기존 글자의 자형
+### Existing syllables
 
-- **사·자·차**의 ㅅ·ㅈ·ㅊ은 ㄱ의 휘어진 획을 참고해 두 빗금을 원호처럼 그렸습니다. 굵은 웨이트에서는 곡선이 가로로 누울수록 획의 굵기가 가로획에 가까워지도록 다듬었습니다. **쌍·찜**의 쌍자음과 **샀·값**의 받침에도 같은 원칙을 적용했습니다.
-- **가·까·카**의 초성은 굵은 웨이트에서 휘어진 획이 끝으로 갈수록 조금씩 가늘어집니다. 굵기 900에서 **가**의 곡선 끝은 원본의 146유닛에서 **자·차**의 134유닛과 비슷한 133유닛으로 줄었습니다. 직선으로 꺾이는 **고·꼬·코**에는 이 보정을 적용하지 않았습니다.
-- **하**의 ㅎ 삐침 끝을 ㅏ 윗선에 맞췄습니다. 굵기 900에서 가로획 위로 드러나는 삐침 길이는 원본의 **차**가 134유닛, **하**가 91유닛이었고, 수정본은 둘 다 111유닛입니다. 굵기 300에서는 **취·췌**의 삐침을 84유닛에서 120유닛으로 늘렸습니다. 받침 **ㅊ·ㅎ·ㄶ·ㅀ**은 위아래 위치를 유지하면서 안쪽 가로획을 내려 삐침을 늘렸습니다.
-- 같은 모음과 받침을 쓰는 글자끼리 비교해 초성의 윗선과 너비를 조정했습니다. 굵기 900에서 **론·돈**의 윗선은 원본에서 각각 805와 777이었고, 수정본에서는 둘 다 797입니다. 수치는 기준선에서 위로 잰 폰트 유닛입니다.
-- 초성과 모음 사이의 여백에 맞춰 모음의 짧은 획과 긴 세로획의 길이를 조정했습니다. 받침은 모양에 따라 아랫선과 좌우 위치를 다듬었습니다. **강**의 ㅇ 받침은 굵기 300에서 오른쪽으로 30유닛, 400에서 26유닛 옮겼습니다.
+- In **사, 자 and 차**, the strokes that branch out from the center of ㅅ, ㅈ and ㅊ follow arcs inspired by the curved stroke of ㄱ. In heavier weights, the curves approach the thickness of a horizontal stroke as they flatten. The same principle applies to the double consonants in **쌍 and 찜** and the finals in **샀 and 값**.
+- In **가, 까 and 카**, the curved strokes of the initials taper slightly toward their ends at heavier weights. At 900, the tip in **가** measures 133 units, down from 146 in SUITE and close to the 134 units in **자 and 차**. The square corners in **고, 꼬 and 코** keep their original construction.
+- The upper tip of ㅎ in **하** aligns with the top of ㅏ. At 900, the stems above the crossbars in **차 and 하** each measure 111 units. In SUITE they measured 134 and 91 units respectively. At 300, the stems in **취 and 췌** extend from 84 to 120 units. In the finals ㅊ, ㅎ, ㄶ and ㅀ, lowering the crossbar lengthens the stem while keeping the top and bottom of the final in place.
+- Initials were compared across syllables with the same vowel and final. At 900, the tops of the initials in **론 and 돈** both sit 797 units above the baseline. In SUITE they sat at 805 and 777 units.
+- The lengths of the vowel stems and short crossbars depend on the space beside the initial. Finals are centered optically. For example, the final ㅇ in **강** moves 30 units to the right at 300 and 26 units at 400.
 
-![원본과 수정본의 사·자·차·쌍·찜·샀·값·강·론·돈을 굵기 300, 700, 900에서 비교](Comparison.png)
+![SUITE and Suifite Hangul masters compared at 300, 700 and 900](../documentation/images/Comparison.png)
 
-[받침 27종 비교 견본](Finals.png)에서는 같은 글자의 원본과 수정본을 굵기 300, 600, 900에서 나란히 볼 수 있습니다.
+The [final consonant proof](../documentation/images/Finals.png) compares all 27 finals in the two designs at weights 300, 600 and 900.
 
-### 새로 조합한 글자
+### New syllables
 
-8,504자 중 6,692자는 원본 한 글자에서 초성과 중성을 함께 가져왔습니다. 나머지 1,812자는 서로 다른 글자에서 부품을 가져와 초성의 폭, 모음과의 간격, 받침이 들어갈 공간을 맞췄습니다.
+Of the 8,504 new syllables, 6,692 take their initial and vowel together from a single SUITE syllable. The other 1,812 combine parts from different syllables, with adjustments to the width of the initial, its distance from the vowel and the space available for the final.
 
-초성과 중성이 같고 받침 유무도 일치하는 글자가 원본에 없으면 모음의 세로획 배치가 비슷한 글자를 참고했습니다. 예를 들어 **꼑**은 두 세로획과 ㄱ 받침이 있는 **껙**을 기준으로 ㄲ과 ㅖ 사이의 간격을 정했습니다.
+Where SUITE lacked the same initial and vowel with the required final layout, the reference was a vowel with a similar arrangement of stems. For example, **꼑** follows the spacing of **껙**, which also has two upright vowel strokes and a final ㄱ.
 
-아래 각 쌍에서 왼쪽은 원본의 참고 글자이고 오른쪽은 새로 조합한 글자입니다.
+Each pair below shows the reference on the left and the new syllable on the right.
 
-![각과 갂, 껙과 꼑, 떼와 뗴, 뢸과 뢟, 븨와 쁴를 네 마스터에서 비교](Hangul.png)
+![각 and 갂, 껙 and 꼑, 떼 and 뗴, 뢸 and 뢟, and 븨 and 쁴 across all four masters](../documentation/images/Hangul.png)
 
-글자 양옆의 여백을 포함한 한글 글자폭은 원본과 같습니다. 같은 굵기에서는 모든 한글 완성자의 폭이 같습니다.
+All syllables have the same advance width at a given weight. These widths include the sidebearings and match SUITE at the four source masters.
 
-| 마스터 | Light 300 | Regular 400 | Bold 700 | Heavy 900 |
+| Master | Light 300 | Regular 400 | Bold 700 | Heavy 900 |
 | --- | ---: | ---: | ---: | ---: |
-| 글자폭 (1,000 UPM) | 846 | 850 | 860 | 874 |
+| Advance width (1,000 UPM) | 846 | 850 | 860 | 874 |
 
-## Glyphs에서 편집하기
+## Editing in Glyphs
 
-완성자 레이어에는 초성, 중성, 종성 순으로 컴포넌트가 들어 있습니다. 받침이 없는 글자는 초성과 중성만 사용합니다. 공용 부품은 스마트 컴포넌트 197개와 일반 컴포넌트 29개입니다.
+Each syllable layer contains an initial, a vowel and, where present, a final, in that order. The design uses 197 smart components and 29 regular components. The Korean labels below match the names in the Glyphs file.
 
-- **한 글자만 바꿀 때**는 완성자 레이어에서 부품을 선택해 위치나 스마트 컴포넌트 값을 조정합니다. 겹받침의 두 자음 사이를 조절하려면 해당 부품의 `자모 간격` 축을 사용합니다.
-- **윗선을 맞출 때**는 초성·중성 부품 56개에 있는 `윗선` 축이나 모음의 세로획 높이를 조정합니다. 예를 들어 **쵁**의 ㅊ은 곡선 아래쪽 끝을 고정한 채 윗선을 낮출 수 있습니다. ㅙ는 ㅗ의 짧은 세로획과 ㅐ의 두 세로획을 각각 조절합니다.
-- **받침 높이를 바꿀 때**는 같은 받침의 아랫선을 유지하고 초성·중성에 따라 윗선을 조절합니다. 받침 부품 41개에는 `받침 높이` 축이 있습니다. 이 축은 가로획의 위아래 경계나 곡선의 안팎을 함께 움직여 획의 굵기를 유지합니다.
-- **같은 부품을 쓰는 글자를 함께 바꿀 때**는 `_part.`로 시작하는 부품 글리프를 엽니다. 곡선 부품의 `자형` 축 번호는 메모에서 확인할 수 있습니다. 네 마스터와 스마트 레이어에서 점의 수와 순서를 유지하세요.
-- **새 글자의 출처를 찾을 때**는 `신규 조합` 태그로 글자를 모아 봅니다. 글리프 메모에 각 자모를 가져온 원본 글자가 적혀 있습니다.
+- **Edit one syllable.** Select a component on the syllable layer and change its position or smart component values. Use the `자모 간격` (jamo spacing) axis to adjust the distance between the consonants of a compound final.
+- **Align the top.** Use the `윗선` (top edge) axis available on 56 initial and vowel components, or adjust the height of the vowel stems. In **쵁**, for example, you can lower the top of ㅊ while keeping the ends of the curves fixed. In ㅙ, the short stem of ㅗ and the two stems of ㅐ can be adjusted independently.
+- **Adjust a final.** Keep its bottom aligned and vary its top according to the initial and vowel. The `받침 높이` (final height) axis on 41 components moves both edges of a straight or curved stroke together to preserve stroke weight.
+- **Edit a shared component.** Open a glyph whose name starts with `_part.`. Its notes identify the values of the `자형` (shape) axis for curved parts. Keep the point count and order compatible across the four masters and all smart layers.
+- **Trace a new syllable.** Filter by the `신규 조합` (new combination) tag. The glyph notes identify the SUITE syllables that supplied each component.
 
-## 한글만 내보내고 검사하기
+## Exporting and checking the Hangul
 
-macOS에서 Glyphs 4, glyphs-cli, Glyphs용 Python과 fontTools를 설치하고 저장소 루트에서 실행합니다.
+On macOS, install Glyphs 4, glyphs-cli and the Glyphs Python runtime with fontTools. Run this command from the repository root.
 
 ```sh
 python3 sources/export_hangul.py --verify
 ```
 
-[내보내기 스크립트](export_hangul.py)는 네 마스터 사이의 보간과 TrueType의 생략된 점 보간(IUP)을 [재구성](variations.py)해 `sources/build/Suifite-Hangul.ttf`를 만듭니다. 원본 배포 파일은 그대로 둡니다.
+The [export script](export_hangul.py) uses [variations.py](variations.py) to reconstruct interpolation between the masters and TrueType interpolation of omitted point deltas (IUP). It writes `sources/build/Suifite-Hangul.ttf` and leaves the distributed fonts untouched.
 
-`--verify`를 붙이면 [원본 대조](verify.py)와 [한글 간격 검사](clearance.py)를 실행합니다. 글자폭과 커닝, OpenType 대체 기능을 원본과 비교하고, 한글 컴포넌트 구성과 윤곽선을 검사합니다. 완성자 11,172자의 윗선과 신규 글자의 자모 간격, 받침 27종의 아랫선은 300부터 900까지 10 간격으로 검사합니다. 이 폴더의 CSV 파일은 원본과 대조할 때 사용하는 검증 자료입니다.
+The `--verify` option runs the [source comparison](verify.py) and [spacing checks](clearance.py). They compare advance widths, kerning and OpenType substitutions with SUITE and check the component structure and outlines. At intervals of 10 from 300 through 900, they inspect the upper edges of all 11,172 syllables, the spacing of the new combinations and the bottom alignment of all 27 finals. The CSV files in this directory supply reference measurements.
 
-## 최종 Suifite와 원본 SUITE 비교
+## Comparing Suifite with SUITE
 
-배포 글꼴을 갱신할 때는 [전체 빌드 절차](suifite/README.md)를 따르세요. 저장소의 [비교표](compare.html)는 최종 가변 TTF와 원본 SUITE를 불러옵니다. 굵기 100–299에서는 SUITE를 최저 굵기인 300으로 표시합니다.
+Follow the [full build instructions](suifite/README.md#building) to update the release fonts. Open the [comparison page](../documentation/compare.html) locally to compare the final variable TTF with SUITE. Below weight 300 the page shows SUITE at its minimum weight of 300.
 
-비교표를 한 파일로 보관하려면 `python3 sources/proof.py`를 실행한 뒤 `sources/build/Suifite-Compare.html`을 브라우저에서 여세요. 두 폰트가 모두 들어 있어 오프라인에서도 사용할 수 있습니다. 공통 글자, 신규 글자, 전체 글자 중 범위를 골라 무작위로 비교하거나 아래 **직접 입력** 칸에 문장을 넣어 볼 수 있습니다. 원본에 윤곽선이 없는 자리는 짧은 선으로 표시합니다.
+Run `python3 sources/proof.py` to embed both fonts in `sources/build/Suifite-Compare.html` for offline use. You can sample shared syllables, new syllables or the entire set, or enter text in the **직접 입력** field. A short line marks a syllable with no outline in SUITE.

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>스위핏 · Suifite 1.000</title>
-<link rel="stylesheet" href="../../fonts/variable/woff2/Suifite-Variable.css">
+<link rel="stylesheet" href="../fonts/webfonts/Suifite-Variable.css">
 <style>
 :root{--ink:#132d32;--green:#006f62;--paper:#faf9f4;--line:#bfd0c8;--size:60px}
 *{box-sizing:border-box}
@@ -53,8 +53,8 @@ footer{flex-wrap:wrap;border:0;font-size:14px}
 </style>
 <main>
   <header><span>SUIFITE &nbsp;/&nbsp; 1.000</span><nav>
-    <a download href="../../fonts/variable/ttf/Suifite-Variable.ttf">TTF</a>
-    <a download href="../../fonts/variable/woff2/Suifite-Variable.woff2">WOFF2</a>
+    <a download href="../fonts/variable/Suifite[wght].ttf">TTF</a>
+    <a download href="../fonts/webfonts/Suifite-Variable.woff2">WOFF2</a>
   </nav></header>
   <h1>Suifite <span>스위핏</span></h1>
   <p id="notice" role="status"></p>
@@ -127,7 +127,7 @@ footer{flex-wrap:wrap;border:0;font-size:14px}
     <p id="formatStatus" role="status"></p>
     <div id="weights"></div>
   </section>
-  <footer><a href="https://quiple.dev">이민서 · Lee Minseo</a><a href="../../fonts/Suifite-OFL.txt">SIL Open Font License 1.1</a></footer>
+  <footer><a href="https://quiple.dev">이민서 · Lee Minseo</a><a href="../OFL.txt">SIL Open Font License 1.1</a></footer>
 </main>
 <script>
 const byId = id => document.getElementById(id);
@@ -166,7 +166,8 @@ async function selectFormat(){
   status.textContent = '정적 글꼴을 불러오는 중입니다.';
   if(!loaded.has(ext)){
     const fonts = styles.map((style,index)=>{
-      const url = '../../fonts/static/'+ext+'/Suifite-'+style+'.'+ext;
+      const dir = ext === 'woff2' ? 'webfonts' : ext;
+      const url = '../fonts/'+dir+'/Suifite-'+style+'.'+ext;
       return new FontFace(family,'url("'+url+'")',{weight:String((index+1)*100)}).load();
     });
     loaded.set(ext,Promise.all(fonts).then(faces=>faces.forEach(face=>document.fonts.add(face))));

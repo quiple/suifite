@@ -2,7 +2,7 @@
 
 from fontTools.ttLib import TTFont
 
-from paths import FORK, RELEASE, HANGUL_SOURCE, OUT, TTF, WOFF, LICENSE
+from paths import FORK, RELEASE, HANGUL_SOURCE, TTF, WOFF, LICENSE
 
 from enclosed import add_circled_hangul, add_letters
 from hangul import add_hangul, is_hangul
@@ -82,8 +82,6 @@ def build():
     add_circled_hangul(font)
     layout(font, suite, original, names)
     metadata(font, suite)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    (OUT.parent / "Suifite-OFL.txt").write_bytes(LICENSE.read_bytes())
     for path in (TTF, WOFF):
         path.parent.mkdir(parents=True, exist_ok=True)
         if path == WOFF:

@@ -10,12 +10,12 @@ The variable font has a single weight axis (`wght`) from 100 (Thin) to 900 (Blac
 
 | Use | Variable | Static |
 | --- | --- | --- |
-| Desktop | [TTF](fonts/variable/ttf/Suifite-Variable.ttf) | [TTF](fonts/static/ttf/) · [OTF](fonts/static/otf/) |
-| Web | [WOFF2](fonts/variable/woff2/Suifite-Variable.woff2) · [CSS](fonts/variable/woff2/Suifite-Variable.css) | [WOFF2](fonts/static/woff2/) · [CSS](fonts/static/woff2/Suifite.css) |
+| Desktop | [TTF](fonts/variable/Suifite[wght].ttf) | [TTF](fonts/ttf/) · [OTF](fonts/otf/) |
+| Web | [WOFF2](fonts/webfonts/Suifite-Variable.woff2) · [CSS](fonts/webfonts/Suifite-Variable.css) | [WOFF2](fonts/webfonts/) · [CSS](fonts/webfonts/Suifite.css) |
 
 For web use, keep the stylesheet and its WOFF2 files in the same directory. Link the stylesheet from your page and set `font-family: "Suifite", sans-serif`.
 
-To try your own text, download or clone this repository and open the [interactive specimen](sources/suifite/specimen.html) or the [comparison with SUITE](sources/compare.html) in a browser.
+To try your own text, download or clone this repository and open the [interactive specimen](documentation/specimen.html) or the [comparison with SUITE](documentation/compare.html) in a browser.
 
 ## Design
 
@@ -30,15 +30,15 @@ The won sign follows the shape of Outfit’s W. At weight 600 and above, the bar
 The full build requires macOS, Glyphs 4, `glyphs-cli` and Python 3.11 or later. The Python environment used by Glyphs also needs fontTools. Run the following commands from the repository root.
 
 ```sh
-python3 -m venv sources/build/suifite-env
-source sources/build/suifite-env/bin/activate
-python -m pip install -r sources/suifite/requirements.txt
-python sources/build.py --verify
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+./sources/build.sh --verify
 ```
 
 The build exports the [Hangul source](sources/Suifite-Hangul.glyphs), combines it with the [upstream fonts](sources/suifite/upstream/), and writes the verified family to [fonts/](fonts/).
 
-To rebuild only the static fonts from the included variable TTF, use the same Python setup and replace the last command with `python sources/build.py --from-variable --verify`. This path works without Glyphs.
+To rebuild only the static fonts from the included variable TTF, use the same Python setup and replace the last command with `./sources/build.sh --from-variable --verify`. This path works without Glyphs.
 
 ## Changelog
 
@@ -52,16 +52,18 @@ First Suifite build with full modern Hangul coverage, a variable font, nine stat
 - [Sun (SUNN)](https://github.com/sun-typeface/SUITE) designed SUITE, the basis for the Hangul.
 - Rodrigo Fuenzalida and [The Outfit Project Authors](https://github.com/Outfitio/Outfit-Fonts) created Outfit. [Fabrizio Schiavi](https://github.com/fabrizioschiavi/Outfit-Fonts) revised the version used here.
 
+See [AUTHORS.txt](AUTHORS.txt) for copyright holders and [CONTRIBUTORS.txt](CONTRIBUTORS.txt) for individual credits.
+
 ## Contributing
 
 Please [open an issue](https://github.com/quiple/Suifite/issues) or [contact Lee Minseo](mailto:quiple@quiple.dev). For a rendering issue, include the text, weight, font format and application so others can reproduce it.
 
 ## License
 
-Suifite is available under the [SIL Open Font License, Version 1.1](LICENSE).
+Suifite is available under the [SIL Open Font License, Version 1.1](OFL.txt).
 
 ## Repository layout
 
-- [documentation/](documentation/) contains the type specimen shown above.
-- [fonts/](fonts/) contains the variable and static fonts, web stylesheets and license.
-- [sources/](sources/) contains the editable Glyphs project and build scripts. The [Hangul design notes](sources/README.md) and [production guide](sources/suifite/README.md) are in Korean.
+- [documentation/](documentation/) contains the specimens, comparison page and design proofs.
+- [fonts/](fonts/) contains the variable and static fonts and web stylesheets.
+- [sources/](sources/) contains the editable Glyphs project and build scripts. The [Hangul design notes](sources/README.md) and [production guide](sources/suifite/README.md) describe each stage of the build.

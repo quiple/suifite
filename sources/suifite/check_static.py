@@ -4,8 +4,8 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 from check import CIRCLED, NOTES, REVERSED
-from paths import TTF, WOFF, LICENSE, OUT
-from static import FORMATS, STATIC, path_for, styles
+from paths import TTF, WOFF, LICENSE, WEB
+from static import FORMATS, path_for, styles
 from symbols import CURRENCIES, HEAVY, WON
 from web import css
 
@@ -84,9 +84,10 @@ def main():
     for weight, style in instances:
         check_instance(variable, reference, weight, style)
     rules = [css(weight, path_for(style, "woff2").name) for weight, style in instances]
-    assert (STATIC / "woff2/Suifite.css").read_text(encoding="utf-8") == "\n".join(rules)
+    assert (WEB / "Suifite.css").read_text(encoding="utf-8") == "\n".join(rules)
     assert WOFF.with_suffix(".css").read_text(encoding="utf-8") == css("100 900", WOFF.name)
-    assert (OUT.parent / "Suifite-OFL.txt").read_bytes() == LICENSE.read_bytes()
+    notice = LICENSE.read_text(encoding="utf-8").split("\n\nThis Font Software")[0]
+    assert reference["name"].getDebugName(0) == notice
 
 
 if __name__ == "__main__":

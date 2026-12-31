@@ -11,11 +11,10 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
-from paths import OUT, TTF
+from paths import FONTS, TTF, WEB
 from symbols import CURRENCIES
 from web import css
 
-STATIC = OUT.parent / "static"
 FORMATS = ("ttf", "otf", "woff2")
 
 
@@ -25,8 +24,12 @@ def styles():
                 for instance in font["fvar"].instances]
 
 
+def directory(extension):
+    return WEB if extension == "woff2" else FONTS / extension
+
+
 def path_for(style, extension):
-    return STATIC / extension / f"Suifite-{style}.{extension}"
+    return directory(extension) / f"Suifite-{style}.{extension}"
 
 
 def metadata(font, weight, style):
@@ -122,11 +125,11 @@ def export(item):
 def build():
     instances = styles()
     for ext in FORMATS:
-        (STATIC / ext).mkdir(parents=True, exist_ok=True)
+        directory(ext).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=3) as workers:
         list(workers.map(export, instances))
     rules = [css(weight, path_for(style, "woff2").name) for weight, style in instances]
-    (STATIC / "woff2/Suifite.css").write_text("\n".join(rules), encoding="utf-8")
+    (WEB / "Suifite.css").write_text("\n".join(rules), encoding="utf-8")
 
 
 if __name__ == "__main__":

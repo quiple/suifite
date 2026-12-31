@@ -1,0 +1,5 @@
+# Copyright holders listed in OFL.txt, including the upstream projects.
+
+Lee Minseo (이민서) <quiple@quiple.dev>
+SUNN <http://sun.fo/suite>
+The Outfit Project Authors <https://github.com/Outfitio/Outfit-Fonts>

@@ -1,0 +1,6 @@
+# Contributors to Suifite and its source typefaces.
+
+Lee Minseo (이민서) <quiple@quiple.dev> — Hangul expansion, symbols, design and engineering
+Sun (SUNN) <https://github.com/sun-typeface/SUITE> — SUITE
+Rodrigo Fuenzalida <https://github.com/Outfitio/Outfit-Fonts> — Outfit
+Fabrizio Schiavi <https://github.com/fabrizioschiavi/Outfit-Fonts> — Outfit modifications
