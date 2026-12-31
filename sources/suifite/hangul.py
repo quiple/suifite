@@ -2,7 +2,7 @@
 
 import sys
 from copy import copy, deepcopy
-from math import hypot
+from math import ceil, hypot
 
 import pathops
 from fontTools.misc.roundTools import otRound
@@ -195,6 +195,124 @@ def thin(glyph, points, cp):
     return [point for _, contour, _ in parts for point in contour]
 
 
+def straight_stems(glyph, light, start, stop):
+    """Pair the two sides of a stem, including the inside walls of ㅁ and ㅂ."""
+    left, right = [], []
+    for index in range(start, stop):
+        first = glyph.endPtsOfContours[index-1]+1 if index else 0
+        last = glyph.endPtsOfContours[index]
+        if not all(flag & 1 for flag in glyph.flags[first:last+1]):
+            continue
+        edges = [(j-1 if j > first else last, j) for j in range(first, last+1)]
+        counter = sum(light[a][0]*light[b][1]-light[b][0]*light[a][1] for a, b in edges) > 0
+        for a, b in edges:
+            x, y = light[a]
+            u, v = light[b]
+            if x == u and abs(v-y) >= 40:
+                side = left if y < v else right
+                side.append((x, min(y, v), max(y, v), index, counter, a))
+    for x, lo, hi, i, hole, a in left:
+        for r, bottom, top, j, other, b in right:
+            if i != j and hole == other:
+                continue
+            if 40 <= r-x <= 72 and min(top, hi)-max(bottom, lo) >= 40:
+                yield a, b
+
+
+def balance_stems(cp, glyph, layers):
+    """Optical bounds in 1000 UPM for straight uprights at the two new extremes."""
+    n = glyph.numberOfContours
+    cuts = (0, *boundaries(cp, n), n) if cp >= 0xAC00 else (0, n)
+    light = layers[1][0]
+    for first, stop in zip(cuts, cuts[1:]):
+        pairs = list(straight_stems(glyph, light, first, stop))
+        if not pairs:
+            continue
+        start = glyph.endPtsOfContours[first-1]+1 if first else 0
+        end = glyph.endPtsOfContours[stop-1]+1
+        for index in (0, -1):
+            points = layers[index][0]
+            moves = {}
+            for a, b in pairs:
+                left, right = points[a][0], points[b][0]
+                width = right-left
+                if index == 0:
+                    # Outfit H/I measure 32. Keep the lighter colour of dense
+                    # clusters and the slight extra weight of standalone stems.
+                    if 29 <= width <= 36:
+                        continue
+                    goal = 32 if width >= 46 or width <= 24 else (30 if width < 29 else 34)
+                else:
+                    # The most compressed uprights have less room than the
+                    # typical 170-unit Black stroke. Limit the gain at each side.
+                    if width >= 136:
+                        continue
+                    goal = min(width+16, 136)
+                dx = (goal-width)//2
+                moves[left], moves[right] = -dx, goal-width-dx
+            if not moves:
+                continue
+            if index == -1:
+                # Protect even narrow counters between parallel stems. Two
+                # facing edges can each consume at most half the spare gap.
+                for a, b in pairs:
+                    left, right = points[a][0], points[b][0]
+                    for x, step in moves.items():
+                        gap = left-x if step > 0 else x-right
+                        if gap > 0:
+                            limit = min(gap//5, max(0, (gap-16)//2))
+                            moves[x] = min(step, limit) if step > 0 else max(step, -limit)
+            # A bar and the outside of an L-shaped corner can be in separate
+            # contours. Move their flush ends together, preserving the join.
+            candidate = points.copy()
+            pos = start
+            for contour in range(first, stop):
+                limit = glyph.endPtsOfContours[contour]+1
+                if all(flag & 1 for flag in glyph.flags[pos:limit]):
+                    for i in range(pos, limit):
+                        x, y = points[i]
+                        candidate[i] = x+moves.get(x, 0), y
+                pos = limit
+            if (topology(glyph, candidate, first, stop) == topology(glyph, points, first, stop)
+                    and topology(glyph, candidate, 0, n) == topology(glyph, points, 0, n)):
+                points[start:end] = candidate[start:end]
+
+
+RIEUL = "ㄹㄺㄻㄼㄽㄾㄿㅀ"
+
+
+def rieul_edges(cp, glyph, light):
+    """Collect the exposed left edges of every ㄹ, including split bar outlines."""
+    n = glyph.numberOfContours
+    groups = []
+    if cp >= 0xAC00:
+        initial, _, final = jamo(cp)
+        a, b = boundaries(cp, n)
+        if initial == "ㄹ":
+            groups.append((0, a))
+        if final in RIEUL:
+            groups.append((b, n))
+    elif chr(cp) in RIEUL:
+        groups.append((0, n))
+    for first, end in groups:
+        # Use the lower upright as the fixed reference. In SUITE Light its
+        # inner edge is at least 45 units away, well beyond the bar overhang.
+        stem = min((a for a, _ in straight_stems(glyph, light, first, end)),
+                   key=lambda idx: light[idx][0])
+        start = glyph.endPtsOfContours[first-1]+1 if first else 0
+        stop = glyph.endPtsOfContours[end-1]+1
+        edge = [idx for idx in range(start, stop) if abs(light[idx][0]-light[stem][0]) <= 16]
+        assert len(edge) in (6, 8), (chr(cp), edge)
+        yield stem, edge
+
+
+def align_rieul(cp, glyph, layers):
+    for stem, edge in rieul_edges(cp, glyph, layers[1][0]):
+        for p, _ in layers:
+            for idx in edge:
+                p[idx] = p[stem][0], p[idx][1]
+
+
 def preserve_gaps(parts):
     # Facing stems must leave room for the enclosed white space. Limit the
     # movement of each wall, including the opposing edges in a single ㄹ.
@@ -229,8 +347,8 @@ def preserve_gaps(parts):
                             pts[point] = tuple(pos)
 
 
-def topology(glyph, coords, first, end):
-    """Count connected shapes and counters after resolving stroke overlaps."""
+def outline(glyph, coords, first, end):
+    """Resolve stroke overlaps in one jamo or a whole syllable."""
     shape = pathops.Path()
     start = glyph.endPtsOfContours[first-1]+1 if first else 0
     stop = glyph.endPtsOfContours[end-1]+1
@@ -241,6 +359,12 @@ def topology(glyph, coords, first, end):
     part.endPtsOfContours = [v-start for v in glyph.endPtsOfContours[first:end]]
     part.draw(shape.getPen(), None)
     shape.simplify()
+    return shape
+
+
+def topology(glyph, coords, first, end):
+    """Count connected shapes and counters after resolving stroke overlaps."""
+    shape = outline(glyph, coords, first, end)
     winding = [p.clockwise for p in shape.contours if p.area > 5]
     return len(winding)-sum(winding), sum(winding)
 
@@ -402,6 +526,76 @@ def align(cp, glyph, source, layers):
                     points[i] = (points[i][0], top)
 
 
+def medial_arms(cp, glyph, light):
+    """Find the two horizontal rectangles at Thin, where even short arms are wide."""
+    n = glyph.numberOfContours
+    start, end = boundaries(cp, n) if cp >= 0xAC00 else (0, n)
+    parts = [range(glyph.endPtsOfContours[i-1]+1 if i else 0, glyph.endPtsOfContours[i]+1)
+             for i in range(start, end)]
+
+    def height(part):
+        ys = [light[i][1] for i in part]
+        return max(ys)-min(ys)
+
+    return sorted(parts, key=height)[:2]
+
+
+def arm_limits(initial, bottom, top):
+    """Rightmost inner and outer edges across the full height of an arm."""
+    band = pathops.Path()
+    band.moveTo(-100, bottom)
+    band.lineTo(1000, bottom)
+    band.lineTo(1000, top)
+    band.lineTo(-100, top)
+    band.close()
+    clip = pathops.op(initial, band, pathops.PathOp.INTERSECTION)
+    # In pathops' counterclockwise result a downward edge faces the white
+    # space to its left. Include off-curve controls for a conservative bound.
+    inside = 0
+    for contour in clip.contours:
+        for op, pts in contour.segments:
+            if op == "closePath":
+                continue
+            # Ignore a one-unit slope along a long horizontal (e.g. ㅌ).
+            if op != "moveTo" and prev[1]-pts[-1][1] > .01*abs(prev[0]-pts[-1][0]):
+                inside = max(inside, prev[0], *(x for x, _ in pts))
+            prev = pts[-1]
+    return ceil(inside), ceil(clip.bounds[2]) if clip.area else 0
+
+
+def match_arms(cp, glyph, layers):
+    """Keep both ends coincident in x at every peak and throughout interpolation."""
+    initial, vowel, _ = jamo(cp) if cp >= 0xAC00 else ("-", chr(cp), "-")
+    if vowel not in "ㅕㅖ":
+        return
+    lead = 0 if initial == "-" else boundaries(cp, glyph.numberOfContours)[0] - int(chr(cp) == "껴")
+    arms = medial_arms(cp, glyph, layers[0][0])
+    for (weight, *_), (p, _) in zip(FIT, layers, strict=True):
+        shape = outline(glyph, p, 0, lead) if lead else None
+        limits = []
+        for arm in arms:
+            ys = [p[i][1] for i in arm]
+            # The lower arm of 껴 has a tapered end in the light masters.
+            if len(set(ys)) > 2:
+                for i in arm:
+                    x, y = p[i]
+                    p[i] = x, max(ys) if y == max(ys) else min(ys)
+            limits.append(arm_limits(shape, min(ys), max(ys)) if lead else (0, 0))
+        inside, outside = zip(*limits)
+        tip = max(min(p[i][0] for i in arm) for arm in arms)
+        if weight <= 280 and initial in "ㄱㄲㅋ":
+            tip = max(tip, max(outside)+{100: 18, 210: 16, 280: 14}[weight])
+        if initial in "ㅁㅂㅃㅇ" or (initial == "ㅎ" and vowel == "ㅖ"):
+            tip = min(tip, min(outside)-8)
+        tip = max(tip, max(inside)+3)
+        join = max(p[i][0] for arm in arms for i in arm)
+        for arm in arms:
+            left = min(p[i][0] for i in arm)
+            for i in arm:
+                x, y = p[i]
+                p[i] = (tip if x == left else join, y)
+
+
 def add_hangul(font, suite, name):
     source = masters(suite, name)
     glyph = suite["glyf"][name]
@@ -414,4 +608,7 @@ def add_hangul(font, suite, name):
         align(cp, glyph, source, layers)
     fitted = [place(p, width, scale, rise, pad)
               for (p, width), (_, scale, rise, pad) in zip(layers, FIT, strict=True)]
+    balance_stems(cp, glyph, fitted)
+    align_rieul(cp, glyph, fitted)
+    match_arms(cp, glyph, fitted)
     install(font, name, glyph, fitted, [w for w, *_ in FIT])

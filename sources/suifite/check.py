@@ -9,7 +9,8 @@ from fontTools.ttLib import TTFont
 
 from paths import TTF, WOFF, FORK, RELEASE, HANGUL_SOURCE, SOURCES
 from enclosed import ITALICS, JAMO, KOREAN, LETTERS, NEGATIVES, PHONOGRAM, SYLLABLE_X
-from hangul import FIT, boundaries, is_hangul, jamo, masters, place, topology, uprights
+from hangul import (FIT, arm_limits, boundaries, is_hangul, jamo, masters, medial_arms,
+                    outline, place, rieul_edges, straight_stems, topology, uprights)
 from symbols import HEAVY, WON
 
 WEIGHTS = tuple(range(100, 901, 100))
@@ -250,6 +251,8 @@ def symbols(font, fork):
                     text = korean[name]
                     body = contours[2:]
                     left = min(c.bounds[0] for c in body)
+                    if text in ("ㄹ", "라"):
+                        assert sum(x == left for c in body[:2] for x, y in c.points) == 6, (name, w)
                     mid = (left+max(c.bounds[2] for c in body))/2
                     if text == "주의":
                         assert abs(mid-490.5) <= 1, (name, w, mid)
@@ -338,11 +341,43 @@ def symbols(font, fork):
     print(f"{len(names)} signs and alternates, {len(circled)} rings and {len(reverse)} discs at 81 weights")
 
 
+def check_arms(cp, g, layers, lead, stems):
+    """Equal x coordinates at all peaks also guarantee equal interpolated lengths."""
+    arms = medial_arms(cp, g, layers[0][0])
+    for (weight, *_), (points, _) in zip(FIT, layers, strict=True):
+        shape = outline(g, points, 0, lead) if lead else None
+        span = []
+        shaft = [points[i][0] for i in stems[0]]
+        for arm in arms:
+            x, y = zip(*(points[i] for i in arm))
+            assert len(arm) == 4 and len(set(x)) == len(set(y)) == 2, (chr(cp), weight)
+            inside, outside = arm_limits(shape, min(y), max(y)) if lead else (0, 0)
+            assert inside < min(x) < min(shaft) < max(x) < max(shaft), (chr(cp), weight)
+            if lead and weight <= 280 and jamo(cp)[0] in "ㄱㄲㅋ":
+                assert min(x) > outside, (chr(cp), weight)
+            span.append((min(x), max(x)))
+        assert span[0] == span[1], (chr(cp), weight, span)
+    return arms
+
+
+def check_rieul(cp, glyph, layers):
+    edges = list(rieul_edges(cp, glyph, layers[1][0]))
+    for points, _ in layers:
+        for stem, edge in edges:
+            assert all(points[i][0] == points[stem][0] for i in edge), chr(cp)
+    return edges
+
+
 def hangul(font, suite):
     for cp in (*range(0x3131, 0x3164), 0x321C):
         n = font.getBestCmap()[cp]
         g = font["glyf"][n]
         src, dst = masters(suite, n), masters(font, n)
+        check_rieul(cp, g, dst)
+        if chr(cp) in "ㅕㅖ":
+            shafts = sorted(straight_stems(g, dst[1][0], 0, g.numberOfContours),
+                            key=lambda pair: dst[1][0][pair[0]][0])
+            check_arms(cp, g, dst, 0, shafts)
         for k in (0, -1):
             old = topology(g, src[k][0], 0, g.numberOfContours)
             assert old == topology(g, dst[k][0], 0, g.numberOfContours), (chr(cp), k)
@@ -352,11 +387,25 @@ def hangul(font, suite):
         g = font["glyf"][n]
         layers, source = masters(font, n), masters(suite, n)
         assert len(layers) == len(FIT)
-        for i, (points, width) in enumerate(source, 1):
-            assert place(points, width, *FIT[i][1:]) == layers[i], (chr(cp), i)
         stems = uprights(cp, g, source[0][0])
         i, j = boundaries(cp, g.numberOfContours)
         lead = i - int(chr(cp) == "껴")
+        arms = check_arms(cp, g, layers, lead, stems) if jamo(cp)[1] in "ㅕㅖ" else ()
+        edges = check_rieul(cp, g, layers)
+        for k, (points, width) in enumerate(source, 1):
+            expected, advance = place(points, width, *FIT[k][1:])
+            actual, actual_advance = layers[k]
+            assert advance == actual_advance, (chr(cp), k)
+            for stem, edge in edges:
+                for idx in edge:
+                    expected[idx] = expected[stem][0], expected[idx][1]
+            for arm in arms:
+                # The horizontal reach can change, but keep the source's y range.
+                ys = [expected[idx][1] for idx in arm]
+                for idx in arm:
+                    y = expected[idx][1]
+                    expected[idx] = actual[idx][0], max(ys) if y == max(ys) else min(ys)
+            assert expected == actual, (chr(cp), k)
         for points, width in layers:
             top = max(y for _, y in points[:g.endPtsOfContours[lead-1]+1])
             for ids in stems:
@@ -369,6 +418,12 @@ def hangul(font, suite):
             assert topology(g, source[-1][0], a, b) == topology(g, layers[-1][0], a, b), chr(cp)
             if a == 0 and b == g.numberOfContours:
                 continue
+            for left, right in straight_stems(g, layers[1][0], a, b):
+                thin, black = (layers[k][0][right][0]-layers[k][0][left][0] for k in (0, -1))
+                assert 29 <= thin <= 36, (chr(cp), thin)
+                assert 116 <= black <= 180, (chr(cp), black)
+                if chr(cp) == "로":
+                    assert 32 <= thin <= 33 and 170 <= black <= 172
             src = topology(g, source[0][0], a, b)
             dst = topology(g, layers[0][0], a, b)
             if src != dst:
