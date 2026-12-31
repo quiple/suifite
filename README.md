@@ -6,7 +6,7 @@ Suifite (스위핏) is a geometric sans serif for setting Hangul and Latin on th
 
 ## Fonts
 
-The variable font has a single weight axis (`wght`) from 100 (Thin) to 900 (Black). Regular is 400. The nine named weights are also available as static fonts.
+The variable font has a single weight axis (`wght`) from 100 (Thin) to 900 (Black). The default weight is Regular (400). All nine named weights are also available as static fonts.
 
 | Use | Variable | Static |
 | --- | --- | --- |

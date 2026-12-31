@@ -10,7 +10,7 @@ Open the [type tester](../../documentation/specimen.html) from a local copy of t
 
 ## Fitting Hangul to Outfit
 
-Suifite follows Outfit’s `wght` range of 100–900. The design reference for mixed text is the relationship between the original 2,668 Hangul syllables and the Latin letters and figures in SUITE 2.040.
+Suifite follows Outfit’s `wght` range of 100–900 and defaults to Regular (400). The design reference for mixed text is the relationship between the original 2,668 Hangul syllables and the Latin letters and figures in SUITE 2.040.
 
 At each weight, the build compares the upper and lower bounds of H, O, x and the digits 0–9 in the two fonts. The digits count as one group. Each of these four references gives an estimate of the Hangul height and vertical center in Outfit. The median of the estimates determines the scale and vertical shift. For weights below 300 the reference is SUITE 300, its lightest weight.
 
@@ -29,11 +29,15 @@ The build scales the 11,172 syllables, the compatibility jamo and ㈜ uniformly 
 | 710 | SUITE 900 | 94.0% | +15 | 17 |
 | 900 | Heavier strokes based on SUITE 900 | 93.3% | +20 | 26 |
 
-The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.2 and 80.1 units respectively. The corresponding Outfit measurements are 94.9 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
+The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.1 and 80.0 units respectively. The corresponding Outfit measurements are 95.0 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
 
 Edit `FIT` in [hangul.py](hangul.py) to change the six design locations. Thin preserves the center of each stroke and extends short ends into adjoining bars. Its straight stems use the 32-unit uprights of Outfit’s H and I as a reference. Black adds weight separately to straight strokes, arcs and rings. Where extra weight would close a gap within a jamo or across the syllable, the build limits the growth of the adjacent strokes.
 
 At all six locations, the top bar of ㄹ begins at the left edge of the lower upright. The two arms of ㅕ and ㅖ share their start and end coordinates along the horizontal axis. They may meet the initial consonant, but their tips must stay clear of the white space on the other side of its stroke.
+
+## Variable font default
+
+The upstream Outfit file uses Thin (100) as its default. Once the two sources are combined, [rebase.py](rebase.py) makes Regular (400) the base for outlines, advances, kerning and mark positions. It also remaps the currency substitution so it still starts at 600. The six Hangul design locations stay fixed. Small rounding corrections preserve the nine static weights when the variable font is exported to integer coordinates.
 
 ## Characters and OpenType features
 

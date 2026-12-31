@@ -2,6 +2,7 @@
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import setMacOverlapFlags
 
 from check import CIRCLED, NOTES, REVERSED
 from paths import TTF, WOFF, LICENSE, WEB
@@ -39,6 +40,10 @@ def check_instance(variable, reference, weight, style):
             assert font.getTableData(tag) == ttf.getTableData(tag), (style, tag)
     for name in ttf.getGlyphOrder():
         assert ttf["glyf"][name].compile(ttf["glyf"]) == web["glyf"][name].compile(web["glyf"])
+        if weight == 400:
+            # An application with no variation support sees the base glyphs.
+            assert reference["hmtx"][name] == ttf["hmtx"][name], name
+            assert reference["glyf"][name].compile(reference["glyf"]) == ttf["glyf"][name].compile(ttf["glyf"]), name
     for base in CURRENCIES:
         # Verify defaults independently of whether a shaping engine calls rvrn.
         alternate = base + HEAVY
@@ -78,6 +83,9 @@ def check_instance(variable, reference, weight, style):
 
 def main():
     reference = TTFont(TTF)
+    # The static exporter sets these flags when pinning the last axis.
+    # Match them before comparing the Regular outlines byte for byte.
+    setMacOverlapFlags(reference["glyf"])
     variable = hb.Font(hb.Face(TTF.read_bytes()))
     instances = styles()
     assert [w for w, _ in instances] == list(range(100, 901, 100))

@@ -1,11 +1,15 @@
 """Regression checks for the variable Suifite fonts. Run after build.py."""
 
+from copy import deepcopy
 from math import hypot, sqrt
 from statistics import mean, median
 
 import pathops
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
+from fontTools.varLib.instancer import normalize
+from fontTools.varLib.models import supportScalar
 
 from paths import TTF, WOFF, FORK, RELEASE, HANGUL_SOURCE, SOURCES
 from enclosed import ITALICS, JAMO, KOREAN, LETTERS, NEGATIVES, PHONOGRAM, SYLLABLE_X
@@ -14,6 +18,8 @@ from hangul import (FIT, arm_limits, boundaries, is_hangul, jamo, masters, media
 from symbols import HEAVY, WON
 
 WEIGHTS = tuple(range(100, 901, 100))
+DESIGN_WEIGHTS = tuple(row[0] for row in FIT)
+STYLES = ("Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")
 HANGUL = range(0xAC00, 0xD7A4)
 ALPHABET = LETTERS | ITALICS | {PHONOGRAM: "P"}
 CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮©⊕⊖⊗" + "".join(map(chr, ALPHABET | KOREAN))
@@ -37,6 +43,60 @@ def shape(face, value, weight, features=None):
             for g, pos in zip(buf.glyph_infos, buf.glyph_positions)]
 
 
+def coordinates(font, name, weights):
+    """Compare locations in user space even when the fonts have different defaults."""
+    axis, = font["fvar"].axes
+    bounds = (axis.minValue, axis.defaultValue, axis.maxValue)
+    base, controls = font["glyf"]._getCoordinatesAndControls(name, font["hmtx"].metrics)
+    deltas = []
+    for var in font["gvar"].variations[name]:
+        if None in var.coordinates:
+            var = deepcopy(var)
+            var.calcInferredDeltas(base, controls.endPts)
+        deltas.append((var.axes, GlyphCoordinates(var.coordinates)))
+    result = []
+    for weight in weights:
+        location = {"wght": normalize(weight, bounds)}
+        coords = base.copy()
+        for axes, delta in deltas:
+            factor = supportScalar(location, axes)
+            if factor:
+                coords += delta * factor
+        coords.toInt()
+        result.append(coords)
+    return controls, result
+
+
+def layers_at(font, name, weights):
+    _, points = coordinates(font, name, weights)
+    return [(list(p[:-4]), p[-3][0] - p[-4][0]) for p in points]
+
+
+def default_instance(font):
+    axis, = font["fvar"].axes
+    assert (axis.axisTag, axis.minValue, axis.defaultValue, axis.maxValue) == ("wght", 100, 400, 900)
+    assert font["OS/2"].usWeightClass == 400
+    names = font["name"]
+    for lang, family in ((0x409, "Suifite"), (0x412, "스위핏")):
+        for key, expected in ((1, family), (2, "Regular"), (4, family + " Regular"),
+                              (16, family), (17, "Regular")):
+            assert str(names.getName(key, 3, 1, lang)) == expected
+    assert names.getDebugName(6) == "Suifite-Regular"
+    labels = {v.Value: names.getDebugName(v.ValueNameID)
+              for v in font["STAT"].table.AxisValueArray.AxisValue if v.AxisIndex == 0}
+    for instance, w, style in zip(font["fvar"].instances, WEIGHTS, STYLES, strict=True):
+        assert instance.coordinates == {"wght": w}
+        assert names.getDebugName(instance.subfamilyNameID) == labels[w] == style
+        assert names.getDebugName(instance.postscriptNameID) == "Suifite-" + style
+    face = hb.Face(TTF.read_bytes())
+    default, regular = hb.Font(face), hb.Font(face)
+    regular.set_variations({"wght": 400})
+    for gid in range(face.glyph_count):
+        assert default.get_glyph_extents(gid) == regular.get_glyph_extents(gid), gid
+        assert default.get_glyph_h_advance(gid) == regular.get_glyph_h_advance(gid), gid
+    print("Default outlines and advances match Regular 400, all nine names verified")
+
+
 def tables(font, fork, release, suite):
     web = TTFont(WOFF)
     cmap = font.getBestCmap()
@@ -52,11 +112,11 @@ def tables(font, fork, release, suite):
         assert table.cmap == (bmp if table.format == 4 else cmap)
     for a, b in ("℗Ⓟ", "©Ⓒ"):
         first, second = cmap[ord(a)], cmap[ord(b)]
-        assert first != second and masters(font, first) == masters(font, second)
+        assert first != second and coordinates(font, first, WEIGHTS) == coordinates(font, second, WEIGHTS)
     assert fork.getBestCmap().items() <= font.getBestCmap().items()
     assert not {"I.ss17", "l.ss17"}.intersection(font.getGlyphOrder())
     assert font.getGlyphOrder() == web.getGlyphOrder()
-    for tag in ("cmap", "name", "GDEF", "GPOS", "GSUB", "hmtx", "gvar", "fvar", "STAT", "BASE"):
+    for tag in ("cmap", "name", "OS/2", "GDEF", "GPOS", "GSUB", "hmtx", "gvar", "fvar", "STAT", "BASE"):
         assert font.getTableData(tag) == web.getTableData(tag), tag
     for n in font.getGlyphOrder():
         assert font["glyf"][n].compile(font["glyf"]) == web["glyf"][n].compile(web["glyf"]), n
@@ -67,18 +127,12 @@ def tables(font, fork, release, suite):
         source, original = fork, n
         if n in ("cent.BRACKET.varAlt01", "dollar.BRACKET.varAlt01"):
             source, original = release, n.replace("varAlt01", "600")
-        assert font["glyf"][n].compile(font["glyf"]) == source["glyf"][original].compile(source["glyf"]), n
-        assert font["hmtx"][n] == source["hmtx"][original], n
-        assert font["gvar"].variations[n] == source["gvar"].variations[original], n
+        assert coordinates(font, n, WEIGHTS) == coordinates(source, original, WEIGHTS), n
     for tag in ("GSUB", "GPOS"):
         def tags(f):
             return {r.FeatureTag for r in f[tag].table.FeatureList.FeatureRecord}
         assert tags(fork) | tags(suite) <= tags(font)
-    names = font["name"]
-    assert str(names.getName(16, 3, 1, 0x409)) == "Suifite"
-    assert str(names.getName(16, 3, 1, 0x412)) == "스위핏"
-    assert "quiple@quiple.dev" in names.getDebugName(10)
-    assert tuple(i.coordinates["wght"] for i in font["fvar"].instances) == WEIGHTS
+    assert "quiple@quiple.dev" in font["name"].getDebugName(10)
     print("TTF / WOFF2 and unchanged Outfit glyphs verified")
 
 
@@ -98,14 +152,20 @@ def shaping(font):
         for tag in ("kern", "ccmp", "dlig", "frac", "liga", "ordn", "pnum", "salt",
                     "ss01", "sups", "tnum", "mark", "mkmk"):
             features = {tag: True}
-            assert shape(face, latin, w, features) == shape(fork, latin, w, features), (w, tag)
+            actual, expected = shape(face, latin, w, features), shape(fork, latin, w, features)
+            # Between named weights, new integer peaks can round both the
+            # advance and the pair adjustment by one unit each.
+            for a, b in zip(actual, expected, strict=True):
+                assert a[:2] == b[:2], (w, tag, a, b)
+                assert max(abs(x-y) for x, y in zip(a[2:], b[2:])) <= (0 if w in WEIGHTS else 2), (w, tag, a, b)
         for fraction, char in (("1/2", "½"), ("1/4", "¼"), ("3/4", "¾")):
             assert shape(face, fraction, w, {"frac": True}) == shape(face, char, w)
         suffix = HEAVY if w >= 600 else ""
         assert names("$¢Đ", w) == ["dollar"+suffix, "cent"+suffix, "Dcroat"]
         assert names("한$¢글", w)[1:3] == names("$¢", w)
         if w >= 600:
-            assert [g[2:] for g in shape(face, "$¢", w)] == [g[2:] for g in shape(original, "$¢", w)]
+            for a, b in zip(shape(face, "$¢", w), shape(original, "$¢", w), strict=True):
+                assert abs(a[2]-b[2]) <= (0 if w in WEIGHTS else 1) and a[3:] == b[3:], (w, a, b)
         assert names("Il01", w, {"ss17": True}) == ["I", "l", "zero.ss17", "one.ss17"]
         assert names("₩￦", w) == [n+suffix for n in WON]
         assert names("₩", w, {"fwid": True}) == [WON[1]+suffix]
@@ -137,7 +197,7 @@ def won(font):
             box = face.get_glyph_extents(gid)
             assert abs(2*box.x_bearing+box.width-width) <= 2
     for name in WON:
-        base, split = masters(font, name), masters(font, name+HEAVY)
+        base, split = (layers_at(font, n, WEIGHTS) for n in (name, name+HEAVY))
         for (p, width), (q, alt_width) in zip(base, split, strict=True):
             assert width == alt_width and p[:13] == q[:13]
             assert len(p) == 17 and len(q) == 21
@@ -372,7 +432,7 @@ def hangul(font, suite):
     for cp in (*range(0x3131, 0x3164), 0x321C):
         n = font.getBestCmap()[cp]
         g = font["glyf"][n]
-        src, dst = masters(suite, n), masters(font, n)
+        src, dst = masters(suite, n), layers_at(font, n, DESIGN_WEIGHTS)
         check_rieul(cp, g, dst)
         if chr(cp) in "ㅕㅖ":
             shafts = sorted(straight_stems(g, dst[1][0], 0, g.numberOfContours),
@@ -385,7 +445,7 @@ def hangul(font, suite):
     for cp in HANGUL:
         n = font.getBestCmap()[cp]
         g = font["glyf"][n]
-        layers, source = masters(font, n), masters(suite, n)
+        layers, source = layers_at(font, n, DESIGN_WEIGHTS), masters(suite, n)
         assert len(layers) == len(FIT)
         stems = uprights(cp, g, source[0][0])
         i, j = boundaries(cp, g.numberOfContours)
@@ -512,6 +572,7 @@ def report(font):
 
 if __name__ == "__main__":
     font, fork, release, suite = map(TTFont, (TTF, FORK, RELEASE, HANGUL_SOURCE))
+    default_instance(font)
     tables(font, fork, release, suite)
     shaping(font)
     won(font)
