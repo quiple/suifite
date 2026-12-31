@@ -318,6 +318,8 @@ def symbols(font, fork):
                         assert abs(mid-490.5) <= 1, (name, w, mid)
                     if text in SYLLABLE_X:
                         assert abs(mid-500-SYLLABLE_X[text]) <= 1, (name, w, mid)
+                        initial_top = max(c.bounds[3] for c in body[:-2])
+                        assert initial_top <= body[-2].bounds[3], (name, w)
                     side = inner.bounds[0]-outer.bounds[0]
                     if text in SYLLABLE_X or text == "우":
                         # Allow more room inside the ring above Medium.
@@ -329,6 +331,8 @@ def symbols(font, fork):
                         x0, _, x1, _ = body[4 if text == "참고" else 7].bounds
                         assert min(.8*side, 57+(w-500)*.01) <= x1-x0 < side, (name, w, x1-x0)
                         if text == "참고":
+                            assert body[3].bounds[3] <= body[4].bounds[3], (name, w)
+                            assert body[4].bounds[2] == body[6].bounds[2], (name, w)
                             _, y0, _, y1 = body[7].bounds
                             assert y1-y0 >= 25 and body[8].bounds[0]-body[10].bounds[2] >= 17
                         else:

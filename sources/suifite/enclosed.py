@@ -198,6 +198,18 @@ def korean_part(pen, glyph, transform, char, index):
                     points = inset(points, "", -gx, -gy)
             pen.points[a:b] = [(u+dx, v+dy) for u, v in points]
 
+    def edge(contour, axis, shift=0):
+        """Read or move the right or top edge of a rectangular stroke."""
+        i = start + contour
+        indices = range(pen.endPts[i-1]+1, pen.endPts[i]+1)
+        high = max(pen.points[j][axis] for j in indices)
+        if shift:
+            for j in indices:
+                x, y = pen.points[j]
+                if pen.points[j][axis] == high:
+                    pen.points[j] = (x, y+shift) if axis else (x+shift, y)
+        return high
+
     if char in "참고주의":
         # Preserve the height of the counter in 참 and the space between
         # the two syllables. Use the available space below ㅁ, ㅜ and ㅡ.
@@ -210,6 +222,11 @@ def korean_part(pen, glyph, transform, char, index):
             adjust(5, 6, 6+2*x, 4, grow=(0, y))
             adjust(6, 7, dy=-6-y, grow=(x, y))
             adjust(7, 8, dy=-6-y, grow=(x, 0))
+            # Follow the right edge of ㅏ without thickening the wall of ㅁ.
+            gap = edge(4, 0) - edge(6, 0)
+            edge(6, 0, gap)
+            edge(7, 0, gap)
+            edge(4, 1, max(0, edge(3, 1) - edge(4, 1)))
         elif char == "고":
             adjust(0, 1, dy=y, grow=(x, 0))
             adjust(1, 2, grow=(0, y))
@@ -260,6 +277,10 @@ def korean_part(pen, glyph, transform, char, index):
         space = y + (8 if index == 2 else 3)
         adjust(0, 2, dy=-space)
         adjust(2, 4, dy=space)
+        # Extend ㅏ to the tip of ㅎ and keep the taller body centred.
+        rise = max(0, edge(3, 1) - edge(4, 1))
+        edge(4, 1, rise)
+        adjust(0, end, dy=-rise/2)
 
 
 def draw_korean(pen, get, put, index, *, parts, glyphs, text):
