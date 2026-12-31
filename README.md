@@ -1,13 +1,67 @@
 # Suifite
 
-스위핏은 한글과 로마자를 함께 쓰기 위해 만든 글꼴입니다. Fabrizio Schiavi가 수정한 Outfit 1.104에 SUITE 2.040을 바탕으로 다듬은 한글을 결합했습니다. 한글 완성자 11,172자와 호환 자모 51자를 지원합니다.
+Suifite (스위핏) is a geometric sans serif for setting Hangul and Latin on the same line. It pairs the Latin letters of Outfit with a redrawn and expanded Hangul set based on SUITE. The family covers all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo.
 
-**1.000** · [가변 TTF](fonts/variable/ttf/Suifite-Variable.ttf) · [가변 WOFF2](fonts/variable/woff2/Suifite-Variable.woff2) · [직접 입력 견본](sources/suifite/specimen.html) · [원본 SUITE와 비교](sources/compare.html)
+<img src="documentation/Suifite.png" width="760" alt="Suifite in nine weights from Thin to Black, showing the sentence “Snow falls over Seoul.” in Korean and English.">
 
-![한글과 로마자의 굵기별 조판, 599와 600에서 달라지는 달러와 센트](sources/suifite/Suifite.png)
+## Fonts
 
-## 제작과 라이선스
+The variable font has a single weight axis (`wght`) from 100 (Thin) to 900 (Black). Regular is 400. The nine named weights are also available as static fonts.
 
-Outfit은 Rodrigo Fuenzalida와 The Outfit Project Authors가 제작하고 Fabrizio Schiavi가 수정했습니다. SUITE는 Sun(SUNN)이 제작했습니다. 스위핏의 한글 확장과 자형 조정, 두 글꼴의 결합은 [이민서(Lee Minseo)](https://quiple.dev)가 작업했습니다.
+| Use | Variable | Static |
+| --- | --- | --- |
+| Desktop | [TTF](fonts/variable/ttf/Suifite-Variable.ttf) | [TTF](fonts/static/ttf/) · [OTF](fonts/static/otf/) |
+| Web | [WOFF2](fonts/variable/woff2/Suifite-Variable.woff2) · [CSS](fonts/variable/woff2/Suifite-Variable.css) | [WOFF2](fonts/static/woff2/) · [CSS](fonts/static/woff2/Suifite.css) |
 
-스위핏은 [SIL Open Font License 1.1](LICENSE)로 배포됩니다.
+For web use, keep the stylesheet and its WOFF2 files in the same directory. Link the stylesheet from your page and set `font-family: "Suifite", sans-serif`.
+
+To try your own text, download or clone this repository and open the [interactive specimen](sources/suifite/specimen.html) or the [comparison with SUITE](sources/compare.html) in a browser.
+
+## Design
+
+The Hangul design grew from the 2,668 syllables in SUITE 2.040. Lee Minseo rebuilt them with reusable components in Glyphs and drew on those forms to complete the remaining 8,504 syllables. The curves of ㄱ informed the paired strokes of ㅅ, ㅈ and ㅊ.
+
+Suifite takes its Latin letters, figures and weight axis from Fabrizio Schiavi’s fork of Outfit (version 1.104). To set the size and vertical position of the Hangul, Lee measured how syllables sit alongside capitals, lowercase letters and digits in SUITE. In Thin, the stems of H and I provide a reference for the vertical strokes in Hangul. In Black, densely packed syllables use lighter strokes to keep the spaces inside them open.
+
+The won sign follows the shape of Outfit’s W. At weight 600 and above, the bars in ₩, $ and ¢ stop at the letterforms’ outer edges to keep their interiors clear.
+
+## Building
+
+The full build requires macOS, Glyphs 4, `glyphs-cli` and Python 3.11 or later. The Python environment used by Glyphs also needs fontTools. Run the following commands from the repository root.
+
+```sh
+python3 -m venv sources/build/suifite-env
+source sources/build/suifite-env/bin/activate
+python -m pip install -r sources/suifite/requirements.txt
+python sources/build.py --verify
+```
+
+The build exports the [Hangul source](sources/Suifite-Hangul.glyphs), combines it with the [upstream fonts](sources/suifite/upstream/), and writes the verified family to [fonts/](fonts/).
+
+To rebuild only the static fonts from the included variable TTF, use the same Python setup and replace the last command with `python sources/build.py --from-variable --verify`. This path works without Glyphs.
+
+## Changelog
+
+### 1.000 · 2026-12-31
+
+First Suifite build with full modern Hangul coverage, a variable font, nine static weights and an offline type tester.
+
+## Authors and acknowledgments
+
+- [Lee Minseo (이민서)](https://quiple.dev) expanded and redrew the Hangul, designed additional symbols and built Suifite.
+- [Sun (SUNN)](https://github.com/sun-typeface/SUITE) designed SUITE, the basis for the Hangul.
+- Rodrigo Fuenzalida and [The Outfit Project Authors](https://github.com/Outfitio/Outfit-Fonts) created Outfit. [Fabrizio Schiavi](https://github.com/fabrizioschiavi/Outfit-Fonts) revised the version used here.
+
+## Contributing
+
+Please [open an issue](https://github.com/quiple/Suifite/issues) or [contact Lee Minseo](mailto:quiple@quiple.dev). For a rendering issue, include the text, weight, font format and application so others can reproduce it.
+
+## License
+
+Suifite is available under the [SIL Open Font License, Version 1.1](LICENSE).
+
+## Repository layout
+
+- [documentation/](documentation/) contains the type specimen shown above.
+- [fonts/](fonts/) contains the variable and static fonts, web stylesheets and license.
+- [sources/](sources/) contains the editable Glyphs project and build scripts. The [Hangul design notes](sources/README.md) and [production guide](sources/suifite/README.md) are in Korean.
