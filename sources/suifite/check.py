@@ -13,8 +13,10 @@ from fontTools.varLib.models import supportScalar
 
 from paths import TTF, WOFF, FORK, RELEASE, HANGUL_SOURCE, SOURCES
 from enclosed import ITALICS, JAMO, KOREAN, LETTERS, NEGATIVES, PHONOGRAM, SYLLABLE_X
-from hangul import (FIT, arm_limits, boundaries, is_hangul, jamo, masters, medial_arms,
-                    hangul_advance, outline, place, rieul_edges, straight_stems, topology, uprights)
+from curves import arms, quarters, samples
+from hangul import (BRANCH, FIT, arm_limits, boundaries, hangul_advance, horizontal_bars, is_hangul,
+                    jamo, masters, medial_arms, outline, place, rieul_edges, straight_stems,
+                    topology, uprights)
 from joins import caps, corners, fit_joins, join_groups, limits
 from symbols import HEAVY, WON
 
@@ -23,6 +25,12 @@ DESIGN_WEIGHTS = tuple(row[0] for row in FIT)
 KNOTS = tuple(sorted(set(WEIGHTS + DESIGN_WEIGHTS)))
 STYLES = ("Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")
 HANGUL = range(0xAC00, 0xD7A4)
+# Count the bars independently of the edge matcher. The two halves of ㅃ
+# share both horizontal strokes in this design.
+BAR_COUNTS = {letter: count for count, group in enumerate((
+    "-ㅅㅆㅇㅣ", "ㄱㄳㄴㅈㅊㅎㅏㅐㅓㅔㅗㅚㅛㅜㅟㅠㅡㅢ", "ㄲㄵㄶㄷㅁㅂㅃㅄㅉㅋㅍㅑㅒㅕㅖㅘㅙㅝㅞ㈜",
+    "ㄹㄽㅌ", "ㄸㄺㅀ", "ㄻㄼㄿ", "ㄾ",
+)) for letter in group}
 ALPHABET = LETTERS | ITALICS | {PHONOGRAM: "P"}
 CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮©⊕⊖⊗" + "".join(map(chr, ALPHABET | KOREAN))
 REVERSED = "".join(map(chr, NEGATIVES))
@@ -434,6 +442,63 @@ def check_rieul(cp, glyph, layers):
     return edges
 
 
+def normal_widths(inside, outside):
+    """Intersect normals of the inner curve with a fine polyline on the outer one."""
+    line = [outside[0]]
+    for i in range(1, len(outside)-1):
+        a, b, c = outside[i-1:i+2]
+        a = (a+b)/2 if i > 1 else a
+        c = (b+c)/2 if i < len(outside)-2 else c
+        for j in range(1, 17):
+            t = j/16
+            line.append((1-t)**2*a + 2*t*(1-t)*b + t*t*c)
+    for pt, normal, *_ in samples(inside):
+        # Rotate into coordinates parallel and perpendicular to the normal.
+        last = (line[0]-pt)*normal.conjugate()
+        for other in line[1:]:
+            end = (other-pt)*normal.conjugate()
+            if last.imag*end.imag <= 0 and last.imag != end.imag:
+                t = last.imag/(last.imag-end.imag)
+                yield abs(last.real + (end.real-last.real)*t)
+                break
+            last = end
+
+
+def check_thin_curves(cp, glyph, thin, first, stop, letter):
+    rings = []
+    for i in range(first, stop):
+        start = glyph.endPtsOfContours[i-1]+1 if i else 0
+        end = glyph.endPtsOfContours[i]+1
+        flags = ''.join(str(t & 1) for t in glyph.flags[start:end])
+        if '0' not in flags or flags == '10010011001001':
+            continue
+        pts = [complex(x, y) for x, y in thin[start:end]]
+        if flags.startswith('0'):
+            rings.append((flags, pts))
+            continue
+        branch = letter not in "ㄱㄲㅋ" and flags in BRANCH
+        for outer, inner in arms(flags, pts, branch):
+            if pts[outer[-1]].imag > pts[inner[-1]].imag:
+                outer, inner = inner, outer
+            a, b = ([pts[k] for k in edge] for edge in (outer, inner))
+            assert 31 <= abs(a[0].real-b[0].real) <= 33, (chr(cp), letter)
+            if flags[inner[-2]] == '1':
+                b.pop()
+            widths = list(normal_widths(b, a))
+            assert len(widths) >= 5 and 27 <= min(widths) <= max(widths) <= 35, (chr(cp), letter, widths)
+    assert len(rings) == (2 if letter in "ㅇㅎㄶㅀ" else 0), (chr(cp), letter)
+    if rings:
+        (f, inner), (g, outer) = sorted(rings, key=lambda r: max(z.real for z in r[1]))
+        arcs = [[outer[k] for k in indices] for indices in quarters(g)]
+        for indices in quarters(f):
+            b = [inner[k] for k in indices]
+            a = min(arcs, key=lambda arc: abs(arc[0]-b[-1])+abs(arc[-1]-b[0]))
+            side = abs(a[0].real-a[1].real) < 3
+            assert abs(abs(a[0]-b[-1])-(33 if side else 30)) <= 1, (chr(cp), letter)
+            widths = list(normal_widths(b, a))
+            assert len(widths) >= 5 and 27 <= min(widths) <= max(widths) <= 35, (chr(cp), letter, widths)
+
+
 def joined_layers(cp, font, name, glyph, cuts, source):
     """Check fitted edges in the exported font, including rounding peaks."""
     out = dict(zip(KNOTS, layers_at(font, name, KNOTS), strict=True))
@@ -444,6 +509,26 @@ def joined_layers(cp, font, name, glyph, cuts, source):
             for idx in edge:
                 p[idx] = p[stem][0], p[idx][1]
     points = [p for p, _ in refs]
+    thin = out[100][0]
+    bars = [bar for a, b in zip(cuts, cuts[1:]) for bar in horizontal_bars(glyph, points[0], a, b)]
+    letters = jamo(cp) if cp in HANGUL else chr(cp)
+    for letter, a, b in zip(letters, cuts, cuts[1:]):
+        check_thin_curves(cp, glyph, thin, a, b, letter)
+        for left, right in straight_stems(glyph, points[0], a, b):
+            assert 31 <= thin[right][0]-thin[left][0] <= 33, (chr(cp), letter)
+        # Include short vowel feet with sloping sides in the reference.
+        if letter in "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ":
+            for i in range(a, b):
+                start = glyph.endPtsOfContours[i-1]+1 if i else 0
+                end = glyph.endPtsOfContours[i]+1
+                x, y = zip(*thin[start:end])
+                if max(y)-min(y) >= 80:
+                    assert len(set(x)) == 2 and 31 <= max(x)-min(x) <= 33, (chr(cp), x)
+    assert len(bars) == sum(BAR_COUNTS[j] for j in letters), (chr(cp), len(bars))
+    for upper, lower in bars:
+        top, bottom = limits(thin, upper, 1), limits(thin, lower, 1)
+        assert top[0] == top[1] and bottom[0] == bottom[1], (chr(cp), top, bottom)
+        assert top[0]-bottom[0] in (28, 29), (chr(cp), top, bottom)
     for parts, edges in join_groups(glyph, cuts, points[0]):
         for _, u, _, v, axis in corners(edges, points):
             for w, (p, _) in out.items():
@@ -516,7 +601,6 @@ def hangul(font, suite):
                 continue
             for left, right in straight_stems(g, layers[1][0], a, b):
                 thin, black = (layers[k][0][right][0]-layers[k][0][left][0] for k in (0, -1))
-                assert 29 <= thin <= 36, (chr(cp), thin)
                 assert 116 <= black <= 180, (chr(cp), black)
                 if chr(cp) == "로":
                     assert 32 <= thin <= 33 and 170 <= black <= 172

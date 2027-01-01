@@ -10,7 +10,8 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from paths import HERE
-from joins import fit_joins
+from curves import fit_curves
+from joins import caps, fit_caps, fit_joins, join_groups
 
 sys.path.insert(1, str(HERE.parent))
 from verify import boundaries, jamo, medial_layout
@@ -236,6 +237,78 @@ def straight_stems(glyph, light, start, stop):
                 yield a, b
 
 
+def horizontal_bars(glyph, light, start, stop):
+    """Find the upper and lower edges of each straight bar in SUITE Light."""
+    upper, lower = [], []
+    for contour in range(start, stop):
+        first = glyph.endPtsOfContours[contour-1]+1 if contour else 0
+        last = glyph.endPtsOfContours[contour]
+        if not all(t & 1 for t in glyph.flags[first:last+1]):
+            continue
+        edges = [(i-1 if i > first else last, i) for i in range(first, last+1)]
+        counter = sum(light[a][0]*light[b][1]-light[b][0]*light[a][1] for a, b in edges) > 0
+        for a, b in edges:
+            x, y = light[a]
+            u, v = light[b]
+            # Ignore short ends of uprights (at most 72 units). Some ㅌ
+            # bars are slightly tapered in the source, especially in 깥.
+            if abs(x-u) < 84 or abs(y-v) > 16:
+                continue
+            side = upper if x < u else lower
+            side.append((min(x, u), max(x, u), (y+v)/2, contour, counter, (a, b)))
+    for left, right, top, i, hole, a in upper:
+        for lo, hi, bottom, j, other, b in lower:
+            # The inside edge of ㅁ or ㅂ lies on a separate counter.
+            if i != j and hole == other:
+                continue
+            if 30 <= top-bottom <= 76 and min(right, hi)-max(left, lo) >= 84:
+                yield a, b
+
+
+def balance_thin_lines(glyph, cuts, layers):
+    """Use Outfit's 28–29 unit E and H bars as the Thin reference."""
+    thin, light = layers[0][0], layers[1][0]
+    for first, stop in zip(cuts, cuts[1:]):
+        if first == stop:
+            continue
+        start = glyph.endPtsOfContours[first-1]+1 if first else 0
+        end = glyph.endPtsOfContours[stop-1]+1
+        ys = [y for _, y in thin[start:end]]
+        low, high = min(ys), max(ys)
+        # A few vowel feet have non-parallel sides in the source (똠, 쒜).
+        for k in range(first, stop):
+            i = glyph.endPtsOfContours[k-1]+1 if k else 0
+            last = glyph.endPtsOfContours[k]+1
+            if last-i != 4:
+                continue
+            xs, ys = zip(*light[i:last])
+            if max(ys)-min(ys) >= 80 and max(xs)-min(xs) <= 72 and len(set(xs)) > 2:
+                center = sum(x for x, _ in thin[i:last])/4
+                for j in range(i, last):
+                    x, y = thin[j]
+                    thin[j] = otRound(center) + (16 if x > center else -16), y
+        for upper, lower in horizontal_bars(glyph, light, first, stop):
+            a, b = (thin[i][1] for i in upper)
+            c, d = (thin[i][1] for i in lower)
+            height = 29 if (a+b-c-d)/2 > 28.5 else 28
+            # Keep outer edges and baselines fixed. Move interior edges
+            # about their centre unless the preceding jamo is very close.
+            top = otRound((a+b+c+d)/4 + height/2)
+            if min(c, d) == low and (max(a, b) != high or stop == glyph.numberOfContours):
+                top = low + height
+            elif max(a, b) == high:
+                top = high
+            elif first and top > max(a, b):
+                above = min(y for _, y in thin[:start])
+                if 0 < above-max(a, b) <= 5:
+                    top = max(a, b)
+            if high-low >= height:
+                top = min(high, max(low+height, top))
+            for edge, y in ((upper, top), (lower, top-height)):
+                for i in edge:
+                    thin[i] = thin[i][0], y
+
+
 def balance_stems(cp, glyph, layers):
     """Optical bounds in 1000 UPM for straight uprights at the two new extremes."""
     n = glyph.numberOfContours
@@ -250,15 +323,16 @@ def balance_stems(cp, glyph, layers):
         for index in (0, -1):
             points = layers[index][0]
             moves = {}
+            leftmost = min(x for x, _ in points[start:end])
+            rightmost = max(x for x, _ in points[start:end])
             for a, b in pairs:
                 left, right = points[a][0], points[b][0]
                 width = right-left
                 if index == 0:
-                    # Outfit H/I measure 32. Keep the lighter colour of dense
-                    # clusters and the slight extra weight of standalone stems.
-                    if 29 <= width <= 36:
+                    # Retain one unit of optical variation around Outfit H/I.
+                    if 31 <= width <= 33:
                         continue
-                    goal = 32 if width >= 46 or width <= 24 else (30 if width < 29 else 34)
+                    goal = 32
                 else:
                     # The most compressed uprights have less room than the
                     # typical 170-unit Black stroke. Limit the gain at each side.
@@ -266,6 +340,13 @@ def balance_stems(cp, glyph, layers):
                         continue
                     goal = min(width+16, 136)
                 dx = (goal-width)//2
+                # Preserve the outside edge for small adjustments. Re-center
+                # larger changes, especially the narrow stems in ㅃ.
+                if index == 0 and 29 <= width <= 36:
+                    if left == leftmost:
+                        dx = 0
+                    if right == rightmost:
+                        dx = goal-width
                 moves[left], moves[right] = -dx, goal-width-dx
             if not moves:
                 continue
@@ -281,18 +362,31 @@ def balance_stems(cp, glyph, layers):
                             moves[x] = min(step, limit) if step > 0 else max(step, -limit)
             # A bar and the outside of an L-shaped corner can be in separate
             # contours. Move their flush ends together, preserving the join.
-            candidate = points.copy()
-            pos = start
-            for contour in range(first, stop):
-                limit = glyph.endPtsOfContours[contour]+1
-                if all(flag & 1 for flag in glyph.flags[pos:limit]):
-                    for i in range(pos, limit):
-                        x, y = points[i]
-                        candidate[i] = x+moves.get(x, 0), y
-                pos = limit
-            if (topology(glyph, candidate, first, stop) == topology(glyph, points, first, stop)
-                    and topology(glyph, candidate, 0, n) == topology(glyph, points, 0, n)):
-                points[start:end] = candidate[start:end]
+            # When a short ㅜ or ㅠ meets a final, keep the touching side
+            # fixed if a symmetric adjustment would break the contact.
+            options = [moves]
+            if index == 0:
+                move_right, move_left = {}, {}
+                for a, b in pairs:
+                    left, right = points[a][0], points[b][0]
+                    if not 31 <= right-left <= 33:
+                        move_right[right] = left+32-right
+                        move_left[left] = right-32-left
+                options.extend([move_right, move_left])
+            for steps in options:
+                candidate = points.copy()
+                pos = start
+                for contour in range(first, stop):
+                    limit = glyph.endPtsOfContours[contour]+1
+                    if all(flag & 1 for flag in glyph.flags[pos:limit]):
+                        for i in range(pos, limit):
+                            x, y = points[i]
+                            candidate[i] = x+steps.get(x, 0), y
+                    pos = limit
+                if (topology(glyph, candidate, first, stop) == topology(glyph, points, first, stop)
+                        and topology(glyph, candidate, 0, n) == topology(glyph, points, 0, n)):
+                    points[start:end] = candidate[start:end]
+                    break
 
 
 RIEUL = "ㄹㄺㄻㄼㄽㄾㄿㅀ"
@@ -630,5 +724,14 @@ def add_hangul(font, suite, name):
     n = glyph.numberOfContours
     cuts = (0, *boundaries(cp, n), n) if cp >= 0xAC00 else (0, n)
     fit_joins(glyph, cuts, fitted[1:-1], thin=fitted[0][0], black=fitted[-1][0])
+    balance_thin_lines(glyph, cuts, fitted)
+    thin_points = fitted[0][0]
+    letters = jamo(cp) if cp >= 0xAC00 else chr(cp)
+    for letter, a, b in zip(letters, cuts, cuts[1:]):
+        # In 깖 and 깗 a ㄲ shoulder has the same point flags as a ㅅ arm.
+        fit_curves(glyph, thin_points, a, b, () if letter in "ㄱㄲㅋ" else BRANCH)
+    # Re-seat the ends in the resized bars without changing other masters.
+    for parts, edges in join_groups(glyph, cuts, fitted[1][0]):
+        fit_caps(thin_points, caps(parts, edges, fitted[1][0]))
     match_arms(cp, glyph, fitted)
     install(font, name, glyph, fitted, [w for w, *_ in FIT])

@@ -35,7 +35,11 @@ The variable font interpolates advances independently of the outline masters. Tw
 
 The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.1 and 80.0 units respectively. The corresponding Outfit measurements are 95.0 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
 
-Edit `FIT` in [hangul.py](hangul.py) to change the six design locations. Thin preserves the center of each stroke and extends short ends into adjoining bars. Its straight stems use the 32-unit uprights of Outfit’s H and I as a reference. Black adds weight separately to straight strokes, arcs and rings. Where extra weight would close a gap within a jamo or across the syllable, the build limits the growth of the adjacent strokes.
+Edit `FIT` in [hangul.py](hangul.py) to change the six design locations. Thin extends short ends into adjoining bars and keeps the outer edges of ㄹ aligned. Black adds weight separately to straight strokes, arcs and rings. Where extra weight would close a gap within a jamo or across the syllable, the build limits the growth of the adjacent strokes.
+
+At Thin (100), the builder pairs the upper and lower edges of straight strokes, including the counters of ㅁ and ㅂ. It fits horizontal strokes to the 28–29 unit bars of Outfit’s E and H, and uprights to within one unit of the 32-unit stems of H and I. The checks count and measure 57,862 horizontal strokes across the 11,172 syllables.
+
+The [curve fitter](curves.py) measures thickness perpendicular to the curve. It adjusts the counters of ㅇ and ㅎ to match the 33-unit sides and 30-unit tops of Outfit’s O, o and 0 on average. On open strokes such as ㄱ and ㅅ, it keeps the lower tip in place and preserves the angle of the end cut. The adjustments fade out at the next Hangul master (210).
 
 At all six locations, the top bar of ㄹ begins at the left edge of the lower upright. The two arms of ㅕ and ㅖ share their start and end coordinates along the horizontal axis. They may meet the initial consonant, but their tips must stay clear of the white space on the other side of its stroke.
 
