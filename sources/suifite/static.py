@@ -3,6 +3,7 @@
 from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 
+import pathops
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -16,6 +17,10 @@ from symbols import CURRENCIES
 from web import css
 
 FORMATS = ("ttf", "otf", "woff2")
+# In Core Text these CFF glyphs lose the overlapping ends of their crossbar
+# or slash. Include both the composite accents and the standalone Ǎ and Ⓐ.
+CFF_UNION = ("A", "Aacute", "Abreve", "uni01CD", "Acircumflex", "Adieresis",
+             "Agrave", "Amacron", "Aogonek", "Aring", "Atilde", "uni24B6", "zero.ss17")
 
 
 def styles():
@@ -79,10 +84,19 @@ def to_cff(font):
     for name in font.getGlyphOrder():
         path = DecomposingRecordingPen(glyphs)
         glyphs[name].draw(path)
-        area = AreaPen(None)
-        path.replay(area)
-        pen = T2CharStringPen(font["hmtx"][name][0], None)
-        path.replay(ReverseContourPen(pen) if area.value < 0 else pen)
+        width = font["hmtx"][name][0]
+        if name in CFF_UNION:
+            merged = pathops.Path()
+            path.replay(merged.getPen())
+            merged.simplify(clockwise=False)
+            # Preserve the fractional intersections along the diagonals.
+            pen = T2CharStringPen(width, None, roundTolerance=0)
+            merged.draw(pen)
+        else:
+            area = AreaPen(None)
+            path.replay(area)
+            pen = T2CharStringPen(width, None)
+            path.replay(ReverseContourPen(pen) if area.value < 0 else pen)
         charstrings[name] = pen.getCharString()
 
     for table in ("glyf", "loca"):

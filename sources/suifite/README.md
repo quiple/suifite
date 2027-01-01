@@ -2,7 +2,7 @@
 
 [Variable TTF](../../fonts/variable/Suifite[wght].ttf) · [Variable WOFF2](../../fonts/webfonts/Suifite-Variable.woff2) · [Web CSS](../../fonts/webfonts/Suifite-Variable.css) · [Type tester](../../documentation/specimen.html) · [License](../../OFL.txt)
 
-Suifite 1.000 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
+Suifite 1.001 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
 
 Open the [type tester](../../documentation/specimen.html) from a local copy of the repository to compare the same text across nine weights from 100 to 900. Use the format selector to switch between the variable WOFF2 and the three static formats.
 
@@ -22,18 +22,22 @@ The build scales the 11,172 syllables, the compatibility jamo and ㈜ uniformly 
 
 | Suifite weight | Hangul design | Scale | Vertical shift | Added space per side |
 | ---: | --- | ---: | ---: | ---: |
-| 100 | Lighter strokes based on SUITE 300 | 95.1% | −10 | 9 |
+| 100 | Lighter strokes based on SUITE 300 | 95.1% | −10 | 5 |
 | 210 | SUITE 300 | 94.9% | −1 | 10 |
 | 280 | SUITE 400 | 94.8% | +2 | 11 |
 | 450 | SUITE 700 | 94.9% | +7 | 12 |
 | 710 | SUITE 900 | 94.0% | +15 | 17 |
 | 900 | Heavier strokes based on SUITE 900 | 93.3% | +20 | 26 |
 
+The syllable advance, including both sidebearings, increases by 7 units per named weight from Thin to Medium and by 6 units from Medium to Black. The nine advances are 815, 822, 829, 836, 843, 849, 855, 861 and 867 units.
+
 The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.1 and 80.0 units respectively. The corresponding Outfit measurements are 95.0 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
 
 Edit `FIT` in [hangul.py](hangul.py) to change the six design locations. Thin preserves the center of each stroke and extends short ends into adjoining bars. Its straight stems use the 32-unit uprights of Outfit’s H and I as a reference. Black adds weight separately to straight strokes, arcs and rings. Where extra weight would close a gap within a jamo or across the syllable, the build limits the growth of the adjacent strokes.
 
 At all six locations, the top bar of ㄹ begins at the left edge of the lower upright. The two arms of ㅕ and ㅖ share their start and end coordinates along the horizontal axis. They may meet the initial consonant, but their tips must stay clear of the white space on the other side of its stroke.
+
+The [stroke fitting code](joins.py) uses the four SUITE masters to identify shared edges within each jamo. At the shoulders of ㄱ, ㄲ and ㅋ, it moves both sides of the curve and their tangent controls together to meet the bar. Short stems such as those in ㅗ and ㅜ extend into the bar to keep them connected after rounding. The variable font checks cover all six design locations and all nine named weights.
 
 ## Variable font default
 
@@ -103,7 +107,7 @@ The full build requires macOS, Glyphs 4, glyphs-cli and a Glyphs Python environm
 1. The [Glyphs exporter](../export_hangul.py) writes `sources/build/Suifite-Hangul.ttf`. This is an intermediate file.
 2. The [variable builder](build.py) maps the Hangul masters onto Outfit’s weight axis and combines the two sources. It writes the variable TTF to `fonts/variable/` and the WOFF2 and CSS to `fonts/webfonts/`.
 3. The [static builder](static.py) pins the nine named weights. Each TTF supplies the corresponding WOFF2 and a CFF OTF with cubic Bézier curves. The output directories are `fonts/ttf/`, `fonts/otf/` and `fonts/webfonts/`.
-4. The `--verify` option checks the Hangul source and spacing, then runs the [variable](check.py) and [static](check_static.py) tests. The variable checks compare height, vertical center and advance width at 81 locations in steps of 10. They shape all 11,172 syllables at 12 weights and check the currency switch between 599 and 600. The static checks cover glyphs, advances, naming, layout and the entire Hangul set at every named weight.
+4. The `--verify` option checks the Hangul source and spacing, then runs the [variable](check.py) and [static](check_static.py) tests. The variable checks compare height and vertical center at 81 locations and verify every syllable’s advance at all 801 integer weights. They shape all 11,172 syllables at 12 weights and check the currency switch between 599 and 600. The static checks cover glyphs, advances, naming, layout and the entire Hangul set at every named weight.
 
 ### Static fonts only
 
@@ -119,7 +123,7 @@ This command uses the variable TTF in the repository and works without Glyphs.
 python sources/suifite/package.py
 ```
 
-The archive at `sources/build/Suifite-1.000.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
+The archive at `sources/build/Suifite-1.001.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
 
 ## Credits and distribution
 

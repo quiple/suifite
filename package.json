@@ -1,6 +1,6 @@
 {
   "name": "suifite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packageManager": "pnpm@12.29.0",
   "description": "Suifite (스위핏), a geometric sans serif for Hangul and Latin. Variable and static WOFF2 fonts in weights 100–900.",
   "license": "OFL-1.1",

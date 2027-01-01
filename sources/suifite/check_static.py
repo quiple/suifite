@@ -1,12 +1,13 @@
 """Validate all desktop and web instances against the variable Suifite TTF."""
 
+import pathops
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import setMacOverlapFlags
 
 from check import CIRCLED, NOTES, REVERSED
 from paths import TTF, WOFF, LICENSE, WEB
-from static import FORMATS, path_for, styles
+from static import CFF_UNION, FORMATS, path_for, styles
 from symbols import CURRENCIES, HEAVY, WON
 from web import css
 
@@ -20,11 +21,31 @@ def shape(face, text, features):
             for g, p in zip(buf.glyph_infos, buf.glyph_positions)]
 
 
+def check_cff_joins(ttf, otf):
+    """The CFF crossbars must stay filled under either contour fill rule."""
+    def area(glyphs, name, rule):
+        path = pathops.Path()
+        glyphs[name].draw(path.getPen(glyphSet=glyphs))
+        path.fillType = rule
+        path.simplify()
+        return path.area
+
+    source, result = ttf.getGlyphSet(), otf.getGlyphSet()
+    for name in CFF_UNION:
+        expected = area(source, name, pathops.FillType.WINDING)
+        for rule in (pathops.FillType.WINDING, pathops.FillType.EVEN_ODD):
+            actual = area(result, name, rule)
+            assert abs(expected - actual) < 1, (name, rule, expected, actual)
+
+
 def check_instance(variable, reference, weight, style):
     ttf, otf, web = (TTFont(path_for(style, ext)) for ext in FORMATS)
     assert otf.sfntVersion == "OTTO" and "CFF " in otf
     assert "glyf" in ttf and "glyf" in web and web.flavor == "woff2"
     assert otf["CFF "].cff.fontNames == ["Suifite-" + style]
+    check_cff_joins(ttf, otf)
+    version = f"{reference['head'].fontRevision:.3f}"
+    assert otf["CFF "].cff.topDictIndex[0].version == version
     for font in (ttf, otf, web):
         assert font.getBestCmap() == reference.getBestCmap()
         assert font.getGlyphOrder() == reference.getGlyphOrder()
@@ -32,6 +53,9 @@ def check_instance(variable, reference, weight, style):
         assert font["OS/2"].usWeightClass == weight
         assert bool(font["OS/2"].fsSelection & 32) == (weight == 700)
         names = font["name"]
+        assert font["head"].fontRevision == reference["head"].fontRevision
+        assert names.getDebugName(5) == f"Version {version}"
+        assert names.getDebugName(3) == f"{version};NONE;Suifite-{style}"
         assert names.getDebugName(6) == "Suifite-" + style
         for lang, family in ((0x409, "Suifite"), (0x412, "스위핏")):
             assert str(names.getName(16, 3, 1, lang)) == family

@@ -16,6 +16,7 @@ from web import css
 
 def metadata(font, suite):
     names = font["name"]
+    version = f"{suite['head'].fontRevision:.3f}"
     for record in names.names:
         if record.nameID:
             record.string = record.toUnicode().replace("Outfit", "Suifite")
@@ -32,9 +33,9 @@ def metadata(font, suite):
     copyright = LICENSE.read_text(encoding="utf-8").split("\n\nThis Font Software")[0]
     english = {
         0: copyright,
-        1: "Suifite", 2: "Regular", 3: "1.000;NONE;Suifite-Regular",
+        1: "Suifite", 2: "Regular", 3: f"{version};NONE;Suifite-Regular",
         4: "Suifite Regular",
-        5: "Version 1.000",
+        5: f"Version {version}",
         6: "Suifite-Regular",
         8: "Lee Minseo (이민서)",
         9: "Rodrigo Fuenzalida, Fabrizio Schiavi, Sun (SUNN), Lee Minseo (이민서)",
@@ -57,7 +58,7 @@ def metadata(font, suite):
     for lang, records in ((0x409, english), (0x412, korean)):
         for key, value in records.items():
             names.setName(value, key, 3, 1, lang)
-    font["head"].fontRevision = 1
+    font["head"].fontRevision = suite["head"].fontRevision
     font["head"].modified = max(font["head"].modified, suite["head"].modified)
     metrics = font["OS/2"]
     metrics.achVendID = "NONE"

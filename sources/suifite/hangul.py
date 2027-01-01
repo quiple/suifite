@@ -10,6 +10,7 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 
 from paths import HERE
+from joins import fit_joins
 
 sys.path.insert(1, str(HERE.parent))
 from verify import boundaries, jamo, medial_layout
@@ -18,7 +19,7 @@ from verify import boundaries, jamo, medial_layout
 # Match SUITE's shared Hangul relative to H, O, x and digits at the same
 # user weight. The four interior outlines come from 300, 400, 700, 900.
 FIT = (
-    (100, .951, -10,  9),
+    (100, .951, -10,  5),
     (210, .949,  -1, 10),
     (280, .948,   2, 11),
     (450, .949,   7, 12),
@@ -610,5 +611,8 @@ def add_hangul(font, suite, name):
               for (p, width), (_, scale, rise, pad) in zip(layers, FIT, strict=True)]
     balance_stems(cp, glyph, fitted)
     align_rieul(cp, glyph, fitted)
+    n = glyph.numberOfContours
+    cuts = (0, *boundaries(cp, n), n) if cp >= 0xAC00 else (0, n)
+    fit_joins(glyph, cuts, fitted[1:-1], thin=fitted[0][0], black=fitted[-1][0])
     match_arms(cp, glyph, fitted)
     install(font, name, glyph, fitted, [w for w, *_ in FIT])

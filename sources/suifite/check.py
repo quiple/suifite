@@ -15,10 +15,12 @@ from paths import TTF, WOFF, FORK, RELEASE, HANGUL_SOURCE, SOURCES
 from enclosed import ITALICS, JAMO, KOREAN, LETTERS, NEGATIVES, PHONOGRAM, SYLLABLE_X
 from hangul import (FIT, arm_limits, boundaries, is_hangul, jamo, masters, medial_arms,
                     outline, place, rieul_edges, straight_stems, topology, uprights)
+from joins import caps, corners, fit_joins, join_groups, limits
 from symbols import HEAVY, WON
 
 WEIGHTS = tuple(range(100, 901, 100))
 DESIGN_WEIGHTS = tuple(row[0] for row in FIT)
+KNOTS = tuple(sorted(set(WEIGHTS + DESIGN_WEIGHTS)))
 STYLES = ("Thin", "ExtraLight", "Light", "Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black")
 HANGUL = range(0xAC00, 0xD7A4)
 ALPHABET = LETTERS | ITALICS | {PHONOGRAM: "P"}
@@ -432,37 +434,65 @@ def check_rieul(cp, glyph, layers):
     return edges
 
 
+def joined_layers(cp, font, name, glyph, cuts, source):
+    """Check fitted edges in the exported font, including rounding peaks."""
+    out = dict(zip(KNOTS, layers_at(font, name, KNOTS), strict=True))
+    layers = [out[w] for w in DESIGN_WEIGHTS]
+    refs = [place(p, width, *row[1:]) for (p, width), row in zip(source, FIT[1:-1], strict=True)]
+    for stem, edge in check_rieul(cp, glyph, layers):
+        for p, _ in refs:
+            for idx in edge:
+                p[idx] = p[stem][0], p[idx][1]
+    points = [p for p, _ in refs]
+    for parts, edges in join_groups(glyph, cuts, points[0]):
+        for _, u, _, v, axis in corners(edges, points):
+            for w, (p, _) in out.items():
+                lo, hi = limits(p, u+v, axis)
+                assert hi == lo, (chr(cp), w, u, v, lo, hi)
+        for tip, bar, axis, sign in caps(parts, edges, points[0]):
+            for w, (p, _) in out.items():
+                lo, hi = limits(p, bar, axis)
+                for idx in tip:
+                    x = p[idx][axis]
+                    inside = lo < x <= hi if sign > 0 else lo <= x < hi
+                    assert inside, (chr(cp), w, tip, bar, x, lo, hi)
+    if cp in HANGUL:
+        vowel = jamo(cp)[1]
+        pieces = 3 if vowel == "ㅞ" else 2 if vowel in "ㅘㅙㅚㅝㅔㅟㅢㅖ" else 1
+        for w, (p, _) in out.items():
+            actual = topology(glyph, p, cuts[1], cuts[2])
+            assert actual == (pieces, int(vowel == "ㅒ")), (chr(cp), w, actual)
+    fit_joins(glyph, cuts, refs)
+    return layers, refs
+
+
 def hangul(font, suite):
     for cp in (*range(0x3131, 0x3164), 0x321C):
         n = font.getBestCmap()[cp]
         g = font["glyf"][n]
-        src, dst = masters(suite, n), layers_at(font, n, DESIGN_WEIGHTS)
-        check_rieul(cp, g, dst)
+        src = masters(suite, n)
+        dst, _ = joined_layers(cp, font, n, g, (0, g.numberOfContours), src)
         if chr(cp) in "ㅕㅖ":
             shafts = sorted(straight_stems(g, dst[1][0], 0, g.numberOfContours),
                             key=lambda pair: dst[1][0][pair[0]][0])
             check_arms(cp, g, dst, 0, shafts)
         for k in (0, -1):
             old = topology(g, src[k][0], 0, g.numberOfContours)
-            assert old == topology(g, dst[k][0], 0, g.numberOfContours), (chr(cp), k)
+            expected = (2, 0) if chr(cp) == "ㅝ" else old
+            assert expected == topology(g, dst[k][0], 0, g.numberOfContours), (chr(cp), k)
     separated = 0
     for cp in HANGUL:
         n = font.getBestCmap()[cp]
         g = font["glyf"][n]
-        layers, source = layers_at(font, n, DESIGN_WEIGHTS), masters(suite, n)
-        assert len(layers) == len(FIT)
+        source = masters(suite, n)
         stems = uprights(cp, g, source[0][0])
         i, j = boundaries(cp, g.numberOfContours)
+        layers, refs = joined_layers(cp, font, n, g, (0, i, j, g.numberOfContours), source)
         lead = i - int(chr(cp) == "껴")
         arms = check_arms(cp, g, layers, lead, stems) if jamo(cp)[1] in "ㅕㅖ" else ()
-        edges = check_rieul(cp, g, layers)
-        for k, (points, width) in enumerate(source, 1):
-            expected, advance = place(points, width, *FIT[k][1:])
+        for k, (expected, advance) in enumerate(refs, 1):
             actual, actual_advance = layers[k]
             assert advance == actual_advance, (chr(cp), k)
-            for stem, edge in edges:
-                for idx in edge:
-                    expected[idx] = expected[stem][0], expected[idx][1]
             for arm in arms:
                 # The horizontal reach can change, but keep the source's y range.
                 ys = [expected[idx][1] for idx in arm]
@@ -491,10 +521,31 @@ def hangul(font, suite):
             src = topology(g, source[0][0], a, b)
             dst = topology(g, layers[0][0], a, b)
             if src != dst:
+                if a == i and jamo(cp)[1] in "ㅗㅜㅟ":
+                    # A disconnected short upright in the source now meets its bar.
+                    assert src == (dst[0]+1, 0) and dst[1] == 0, chr(cp)
+                    continue
                 # The two distinct members of ㅄ may separate at Thin.
                 assert a == j and jamo(cp)[2] == "ㅄ" and (src, dst) == ((1, 1), (2, 1)), chr(cp)
                 separated += 1
     print(f"Hangul geometry verified, {separated} instances of ㅂ and ㅅ separating at Thin")
+
+
+def check_advances():
+    """Keep the same advance for every syllable, including between peaks."""
+    face = hb.Font(hb.Face(TTF.read_bytes()))
+    gids = [face.get_nominal_glyph(cp) for cp in HANGUL]
+    widths = {}
+    for weight in range(100, 901):
+        face.set_variations({"wght": weight})
+        advances = {face.get_glyph_h_advance(gid) for gid in gids}
+        assert len(advances) == 1, (weight, advances)
+        widths[weight] = advances.pop()
+        if weight > 100:
+            assert 0 <= widths[weight] - widths[weight-1] <= 1, weight
+    named = [widths[w] for w in WEIGHTS]
+    assert all(b-a in (6, 7) for a, b in zip(named, named[1:])), named
+    print("11,172 Hangul advances at 801 weights verified", named)
 
 
 def check_alignment():
@@ -518,7 +569,6 @@ def check_alignment():
     def span(face, chars):
         return [median(axis) for axis in zip(*(edges(face, ord(c)) for c in chars))]
 
-    last_width = 0
     print("wght   height   centre   relative to H   offset from H")
     for weight in range(100, 901, 10):
         suite.set_variations({"wght": max(300, weight)})
@@ -535,9 +585,6 @@ def check_alignment():
             centers.append(c+(ref_center-a)*scale)
         height, center = profile(result)
         lo, hi = span(result, "H")
-        width = result.get_glyph_h_advance(result.get_nominal_glyph(0xAC00))
-        assert width >= last_width, (weight, width, last_width)
-        last_width = width
         if weight in WEIGHTS:
             print(f"{weight}   {height:7.1f}  {center:7.1f}        {height/(hi-lo):6.1%}      "
                   f"{center-(lo+hi)/2:+6.1f}")
@@ -582,6 +629,7 @@ if __name__ == "__main__":
     won(font)
     marks(font, fork)
     symbols(font, fork)
+    check_advances()
     check_alignment()
     report(font)
     hangul(font, suite)
