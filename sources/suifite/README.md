@@ -2,7 +2,7 @@
 
 [Variable TTF](../../fonts/variable/Suifite[wght].ttf) · [Variable WOFF2](../../fonts/webfonts/Suifite-Variable.woff2) · [Web CSS](../../fonts/webfonts/Suifite-Variable.css) · [Type tester](../../documentation/specimen.html) · [License](../../OFL.txt)
 
-Suifite 1.001 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
+Suifite 1.002 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
 
 Open the [type tester](../../documentation/specimen.html) from a local copy of the repository to compare the same text across nine weights from 100 to 900. Use the format selector to switch between the variable WOFF2 and the three static formats.
 
@@ -20,7 +20,7 @@ The proof below sets both fonts at the same size. The fine guides mark the top a
 
 The build scales the 11,172 syllables, the compatibility jamo and ㈜ uniformly in both directions. All syllables share one advance width at a given weight. The vertical shift and extra space on each side are in units per 1,000 em after scaling. A negative shift moves the outlines down.
 
-| Suifite weight | Hangul design | Scale | Vertical shift | Added space per side |
+| Suifite weight | Hangul design | Scale | Vertical shift | Initial space added per side |
 | ---: | --- | ---: | ---: | ---: |
 | 100 | Lighter strokes based on SUITE 300 | 95.1% | −10 | 5 |
 | 210 | SUITE 300 | 94.9% | −1 | 10 |
@@ -29,7 +29,9 @@ The build scales the 11,172 syllables, the compatibility jamo and ㈜ uniformly 
 | 710 | SUITE 900 | 94.0% | +15 | 17 |
 | 900 | Heavier strokes based on SUITE 900 | 93.3% | +20 | 26 |
 
-The syllable advance, including both sidebearings, increases by 7 units per named weight from Thin to Medium and by 6 units from Medium to Black. The nine advances are 815, 822, 829, 836, 843, 849, 855, 861 and 867 units.
+After rounding each outline, the build adjusts the sidebearings of all syllables and compatibility jamo uniformly. The final advance is `815 + (wght − 100) / 25` units. From Thin to Black the nine named weights use 815, 819, 823, 827, 831, 835, 839, 843 and 847 units. Where the change is an odd number of units, the right side takes one extra unit of the reduction. A stroke may extend past the advance.
+
+The variable font interpolates advances independently of the outline masters. Two linear segments meet at Regular (400), both with the same slope. This keeps the spacing even between named weights.
 
 The stroke measurements follow the method used for Astr. The sides and tops of ㅇ in **아, 으, 의 and 이** are compared separately with those of **O, o and 0**. At 400, the sides and tops of ㅇ average 91.1 and 80.0 units respectively. The corresponding Outfit measurements are 95.0 and 88.5 units. In the heavier weights, the round Hangul strokes are relatively lighter to leave space for the other strokes within each syllable.
 
@@ -123,7 +125,7 @@ This command uses the variable TTF in the repository and works without Glyphs.
 python sources/suifite/package.py
 ```
 
-The archive at `sources/build/Suifite-1.001.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
+The archive at `sources/build/Suifite-1.002.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
 
 ## Credits and distribution
 

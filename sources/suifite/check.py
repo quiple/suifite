@@ -14,7 +14,7 @@ from fontTools.varLib.models import supportScalar
 from paths import TTF, WOFF, FORK, RELEASE, HANGUL_SOURCE, SOURCES
 from enclosed import ITALICS, JAMO, KOREAN, LETTERS, NEGATIVES, PHONOGRAM, SYLLABLE_X
 from hangul import (FIT, arm_limits, boundaries, is_hangul, jamo, masters, medial_arms,
-                    outline, place, rieul_edges, straight_stems, topology, uprights)
+                    hangul_advance, outline, place, rieul_edges, straight_stems, topology, uprights)
 from joins import caps, corners, fit_joins, join_groups, limits
 from symbols import HEAVY, WON
 
@@ -492,7 +492,9 @@ def hangul(font, suite):
         arms = check_arms(cp, g, layers, lead, stems) if jamo(cp)[1] in "ㅕㅖ" else ()
         for k, (expected, advance) in enumerate(refs, 1):
             actual, actual_advance = layers[k]
-            assert advance == actual_advance, (chr(cp), k)
+            assert actual_advance == hangul_advance(DESIGN_WEIGHTS[k]), (chr(cp), k)
+            cut = (advance-actual_advance)//2
+            expected = [(x-cut, y) for x, y in expected]
             for arm in arms:
                 # The horizontal reach can change, but keep the source's y range.
                 ys = [expected[idx][1] for idx in arm]
@@ -534,18 +536,17 @@ def hangul(font, suite):
 def check_advances():
     """Keep the same advance for every syllable, including between peaks."""
     face = hb.Font(hb.Face(TTF.read_bytes()))
-    gids = [face.get_nominal_glyph(cp) for cp in HANGUL]
+    gids = [face.get_nominal_glyph(cp) for cp in (*HANGUL, *range(0x3131, 0x3164))]
     widths = {}
     for weight in range(100, 901):
         face.set_variations({"wght": weight})
         advances = {face.get_glyph_h_advance(gid) for gid in gids}
         assert len(advances) == 1, (weight, advances)
         widths[weight] = advances.pop()
-        if weight > 100:
-            assert 0 <= widths[weight] - widths[weight-1] <= 1, weight
+        assert widths[weight] == round(815 + 4*(weight-100)/100), (weight, widths[weight])
     named = [widths[w] for w in WEIGHTS]
-    assert all(b-a in (6, 7) for a, b in zip(named, named[1:])), named
-    print("11,172 Hangul advances at 801 weights verified", named)
+    assert named == list(range(815, 848, 4)), named
+    print("11,172 syllable and 51 jamo advances at 801 weights verified", named)
 
 
 def check_alignment():

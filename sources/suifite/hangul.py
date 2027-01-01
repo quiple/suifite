@@ -32,6 +32,22 @@ def is_hangul(cp):
     return 0xAC00 <= cp <= 0xD7A3 or 0x3131 <= cp <= 0x3163 or cp == 0x321C
 
 
+def hangul_advance(weight):
+    """A shared linear advance of 815 units at Thin and 847 at Black."""
+    return 815 + otRound((weight-100)/25)
+
+
+def space_hangul(points, weight, default):
+    """Center the existing ink. Advance interpolation is independent of the ink."""
+    left, right, top, bottom = points[-4:]
+    change = hangul_advance(weight) - (right[0]-left[0])
+    points.translate((otRound(change/2), 0))
+    # Keep the advance constant for the outline tuples. The two full-axis
+    # ramps in rebase.py move the right phantom point without rounding at
+    # the intermediate design locations.
+    points[-4:] = [left, (left[0]+hangul_advance(default), right[1]), top, bottom]
+
+
 def masters(font, name):
     """Return absolute points and advances at the actual gvar peaks."""
     points, controls = font["glyf"]._getCoordinatesAndControls(name, font["hmtx"].metrics)

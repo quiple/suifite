@@ -11,6 +11,8 @@ from fontTools.varLib.iup import iup_delta, iup_delta_optimize
 from fontTools.varLib.merger import MutatorMerger
 from fontTools.varLib.models import supportScalar
 
+from hangul import hangul_advance, space_hangul
+
 
 SOURCE = (100, 100, 900)
 TARGET = (100, 400, 900)
@@ -88,10 +90,10 @@ def compact_deltas(base, ends, variations, peak_count):
 def outlines(font):
     glyphs, metrics = font["glyf"], font["hmtx"].metrics
     variations = font["gvar"].variations
-    # The 11,172 syllables share six design locations. Store only rounding
+    # Syllables and compatibility jamo share six design locations. Store only rounding
     # corrections between these to avoid duplicating thousands of outlines.
     cmap = font.getBestCmap()
-    syllables = {cmap[cp] for cp in range(0xAC00, 0xD7A4)}
+    hangul = {cmap[cp] for cp in (*range(0xAC00, 0xD7A4), *range(0x3131, 0x3164))}
     # Process the bases before resolving composite bounds and sidebearings.
     for name in sorted(font.getGlyphOrder(), key=lambda n: glyphs[n].isComposite()):
         coords, control = glyphs._getCoordinatesAndControls(name, metrics)
@@ -110,17 +112,28 @@ def outlines(font):
             for index, factor in terms:
                 pos += deltas[index] * factor
             pos.toInt()
+            # Fit spacing after rounding. Every node in a named outline
+            # receives the same translation, including off-curve controls.
+            if name in hangul:
+                space_hangul(pos, weight, REGULAR)
             points[weight] = pos
 
         regular = points[REGULAR]
         glyphs._setCoordinates(name, regular, metrics)
-        if name not in syllables:
+        if name not in hangul:
             # Keep exact integer peaks for the remaining glyphs, including
             # Latin pairs whose advances combine with variable kerning.
             anchors = tuple(points)
         variations[name] = list(rebase_deltas(anchors, points))
         if control.numberOfContours > 0:
             compact_deltas(regular, control.endPts, variations[name], len(anchors) - 1)
+        if name in hangul:
+            # Use just the axis endpoints for widths. Extra outline masters
+            # at 210, 280, 450 and 710 must not change the slope.
+            for weight, region in supports(TARGET).items():
+                delta = [None] * len(regular)
+                delta[-3] = (hangul_advance(weight)-hangul_advance(REGULAR), 0)
+                variations[name].append(TupleVariation(region, delta))
 
 
 def positioning(font):

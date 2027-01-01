@@ -36,7 +36,7 @@ For a CSS entry point, use `@import "suifite/variable.css";` with a bundler that
 For a plain HTML page, add the variable font stylesheet to the document head.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suifite@1.0.1/fonts/webfonts/Suifite-Variable.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suifite@1.0.2/fonts/webfonts/Suifite-Variable.css">
 ```
 
 To self-host the fonts, copy the CSS and WOFF2 files from `fonts/webfonts/` to the same directory on your server and link to the local stylesheet.
@@ -74,6 +74,10 @@ The build exports the [Hangul source](sources/Suifite-Hangul.glyphs), combines i
 To rebuild only the static fonts from the included variable TTF, use the same Python setup and replace the last command with `./sources/build.sh --from-variable --verify`. This path works without Glyphs.
 
 ## Changelog
+
+### 1.002 · 2027-01-02
+
+Hangul syllables and compatibility jamo now gain 4 units of advance width per 100 weight units, from 815 at Thin to 847 at Black. The tighter spacing in heavier weights brings Hangul closer to the rhythm of the Latin letters. The letter shapes and Latin spacing are unchanged.
 
 ### 1.001 · 2027-01-01
 
