@@ -1,0 +1,55 @@
+{
+  "name": "suifite",
+  "version": "1.0.0",
+  "packageManager": "pnpm@12.29.0",
+  "description": "Suifite (스위핏), a geometric sans serif for Hangul and Latin. Variable and static WOFF2 fonts in weights 100–900.",
+  "license": "OFL-1.1",
+  "author": {
+    "name": "Lee Minseo (이민서)",
+    "email": "quiple@quiple.dev",
+    "url": "https://quiple.dev"
+  },
+  "homepage": "https://github.com/quiple/Suifite#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quiple/Suifite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/quiple/Suifite/issues"
+  },
+  "keywords": [
+    "suifite",
+    "font",
+    "webfont",
+    "variable-font",
+    "woff2",
+    "korean",
+    "hangul",
+    "latin",
+    "sans-serif"
+  ],
+  "style": "./fonts/webfonts/Suifite-Variable.css",
+  "main": "./fonts/webfonts/Suifite-Variable.css",
+  "unpkg": "./fonts/webfonts/Suifite-Variable.css",
+  "jsdelivr": "./fonts/webfonts/Suifite-Variable.css",
+  "exports": {
+    ".": "./fonts/webfonts/Suifite-Variable.css",
+    "./suifite.css": "./fonts/webfonts/Suifite-Variable.css",
+    "./variable.css": "./fonts/webfonts/Suifite-Variable.css",
+    "./static.css": "./fonts/webfonts/Suifite.css",
+    "./fonts/webfonts/*": "./fonts/webfonts/*",
+    "./fonts/*.woff2": "./fonts/webfonts/*.woff2",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "fonts/webfonts/*.css",
+    "fonts/webfonts/*.woff2",
+    "OFL.txt"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

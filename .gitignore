@@ -12,3 +12,5 @@ __pycache__/
 *.py[cod]
 *(Autosave)*
 /sources/build/
+node_modules/
+/suifite-*.tgz

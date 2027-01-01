@@ -13,9 +13,42 @@ The variable font has a single weight axis (`wght`) from 100 (Thin) to 900 (Blac
 | Desktop | [TTF](fonts/variable/Suifite[wght].ttf) | [TTF](fonts/ttf/) · [OTF](fonts/otf/) |
 | Web | [WOFF2](fonts/webfonts/Suifite-Variable.woff2) · [CSS](fonts/webfonts/Suifite-Variable.css) | [WOFF2](fonts/webfonts/) · [CSS](fonts/webfonts/Suifite.css) |
 
-For web use, keep the stylesheet and its WOFF2 files in the same directory. Link the stylesheet from your page and set `font-family: "Suifite", sans-serif`.
-
 To try your own text, download or clone this repository and open the [interactive specimen](documentation/specimen.html) or the [comparison with SUITE](documentation/compare.html) in a browser.
+
+## Use Suifite on the web
+
+### Install from npm
+
+```sh
+pnpm add suifite
+```
+
+Import the variable font once in your app entry point or root layout.
+
+```js
+import "suifite";
+```
+
+For a CSS entry point, use `@import "suifite/variable.css";` with a bundler that resolves npm packages. For the nine static weights, use `import "suifite/static.css";` instead. Both stylesheets use the same family name, so load just one.
+
+### HTML
+
+For a plain HTML page, add the variable font stylesheet to the document head.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/suifite@1.0.0/fonts/webfonts/Suifite-Variable.css">
+```
+
+To self-host the fonts, copy the CSS and WOFF2 files from `fonts/webfonts/` to the same directory on your server and link to the local stylesheet.
+
+### CSS
+
+```css
+body {
+  font-family: "Suifite", system-ui, sans-serif;
+  font-weight: 400;
+}
+```
 
 ## Design
 
