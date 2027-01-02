@@ -2,7 +2,7 @@
 
 [Variable TTF](../../fonts/variable/Suifite[wght].ttf) · [Variable WOFF2](../../fonts/webfonts/Suifite-Variable.woff2) · [Web CSS](../../fonts/webfonts/Suifite-Variable.css) · [Type tester](../../documentation/specimen.html) · [License](../../OFL.txt)
 
-Suifite 1.002 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
+Suifite 1.003 combines Fabrizio Schiavi’s Outfit 1.104 with the [Hangul design based on SUITE](../README.md). Its 11,848 glyphs cover 11,785 Unicode characters, including all 11,172 modern Hangul syllables and 51 Hangul compatibility jamo. The family ships as variable TTF and WOFF2 fonts and as static TTF, OTF and WOFF2 fonts.
 
 Open the [type tester](../../documentation/specimen.html) from a local copy of the repository to compare the same text across nine weights from 100 to 900. Use the format selector to switch between the variable WOFF2 and the three static formats.
 
@@ -129,7 +129,7 @@ This command uses the variable TTF in the repository and works without Glyphs.
 python sources/suifite/package.py
 ```
 
-The archive at `sources/build/Suifite-1.002.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
+The archive at `sources/build/Suifite-1.003.zip` contains 29 fonts, two stylesheets, the license and an offline specimen. Extract the archive and open `Suifite.html`. See the [project README](../../README.md) for installation and web use.
 
 ## Credits and distribution
 
